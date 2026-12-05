@@ -1,0 +1,5 @@
+# Asosiy kutubxonalar
+Django>=5.2,<5.3
+openpyxl>=3.1
+python-dotenv>=1.0
+defusedxml>=0.7  # openpyxl: begona XLSX'dagi XML hujumlaridan himoya (SEC-08)

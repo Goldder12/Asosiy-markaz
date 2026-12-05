@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Bosh sahifa — Asosiy markaz{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Xush kelibsiz, {{ user.get_username }}!</h1>
+<p class="text-muted">Sizning rolingiz: <strong>{{ user|rol_nomi }}</strong>.</p>
+{% endblock %}

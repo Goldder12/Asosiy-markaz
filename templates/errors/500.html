@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Server xatosi — 500{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-3 text-danger">500</h1>
+  <p class="lead">Serverda kutilmagan xatolik yuz berdi.</p>
+  <p class="text-muted">Xato qayd etildi. Birozdan keyin qayta urinib ko'ring.</p>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">Bosh sahifaga qaytish</a>
+</div>
+{% endblock %}

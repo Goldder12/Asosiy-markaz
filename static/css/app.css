@@ -1,0 +1,51 @@
+/* Asosiy markaz — umumiy uslublar (faqat kerakli qismi) */
+body {
+  background-color: #f4f6f9;
+}
+
+.navbar-brand i {
+  opacity: 0.9;
+}
+
+/* Kirish sahifasi */
+body.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #e9eef6 0%, #f8fafc 100%);
+}
+
+body.login-page main {
+  width: 100%;
+}
+
+.login-card {
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+/* Jadval va formalar uchun qulaylik */
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+/* Hisobotlar: Chart.js bo'lmasa oddiy gorizontal ustunlar */
+.chart-box { position: relative; min-height: 240px; }
+.fb-row { display: flex; align-items: center; margin-bottom: .35rem; font-size: .85rem; }
+.fb-label { flex: 0 0 38%; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .5rem; }
+.fb-bar { flex: 1 1 auto; background: #e9ecef; border-radius: .2rem; height: 1rem; }
+.fb-bar > span { display: block; height: 100%; background: #007bff; border-radius: .2rem; }
+.fb-value { flex: 0 0 auto; padding-left: .5rem; white-space: nowrap; }
+
+/* To'lov cheki (billing/chek.html) */
+.chek { max-width: 22rem; margin: 0 auto; background: #fff; border: 1px solid #dee2e6; border-radius: .5rem; padding: 1.25rem; }
+.chek .row-line { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; padding: .15rem 0; }
+.chek .row-line span:first-child { color: #6c757d; }
+.chek .bekor { border: 2px solid #dc3545; color: #dc3545; text-align: center; font-weight: 700; padding: .25rem; margin-bottom: .75rem; transform: rotate(-2deg); }
+
+@media print {
+  body { background: #fff; }
+  .navbar, .no-print, .alert { display: none !important; }
+  .chek { border: 0; max-width: 100%; }
+}

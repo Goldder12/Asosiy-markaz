@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load humanize %}
+
+<style>
+/* Ustun nomlarini qora qilish */
+.table-dark th {
+  background-color: #343a40;
+  color: white;
+}
+
+.sortable:hover {
+  cursor: pointer;
+}
+
+/* Saralash tartiblarini ko'rsatish */
+.ascending::after {
+  content: ' \2191';  /* Yuqoriga strelka */
+}
+
+.descending::after {
+  content: ' \2193';  /* Pastga strelka */
+}
+</style>
+
+{% if messages %}
+  <div aria-live="polite" aria-atomic="true" class="position-relative">
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+      {% for message in messages %}
+        {% with message.tags as tag %}
+          <div class="toast align-items-center text-white
+                      {% if 'success' in tag %}bg-success
+                      {% elif 'error' in tag %}bg-danger
+                      {% elif 'warning' in tag %}bg-warning
+                      {% elif 'info' in tag %}bg-info
+                      {% else %}bg-secondary
+                      {% endif %} border-0 show"
+               role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+            <div class="d-flex">
+              <div class="toast-body">
+                {{ message }}
+              </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Yopish"></button>
+            </div>
+          </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+      toastElList.forEach(function (toastEl) {
+        var toast = new bootstrap.Toast(toastEl);
+        toast.show();
+      });
+    });
+  </script>
+{% endif %}
+
+<form id="searchForm" method="get">
+  <div class="row justify-content-end text-white g-2 mb-3">
+    <div class="col-md-3 col-sm-6">
+      <input type="text" name="ism" value="{{ request.GET.ism }}" class="form-control" placeholder="Ism">
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <input type="text" name="fam" value="{{ request.GET.fam }}" class="form-control" placeholder="Familiya">
+    </div>
+    <div class="col-md-2 col-sm-6">
+      <select name="fan" class="form-control" onchange="this.form.submit()">
+        <option value="">Fan tanlang</option>
+        {% for i in fan %}
+          <option value="{{ i.id }}" {% if request.GET.fan == i.id|stringformat:"s" %}selected{% endif %}>
+            {{ i.nomi }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-sm-6">
+      <select name="limit" class="form-control" onchange="this.form.submit()">
+        <option value="10" {% if request.GET.limit == "10" %}selected{% endif %}>10</option>
+        <option value="25" {% if request.GET.limit == "25" %}selected{% endif %}>25</option>
+        <option value="50" {% if request.GET.limit == "50" %}selected{% endif %}>50</option>
+        <option value="100" {% if request.GET.limit == "100" %}selected{% endif %}>100</option>
+        <option value="all" {% if request.GET.limit == "all" %}selected{% endif %}>Hammasi</option>
+      </select>
+    </div>
+    <div class="col-md-2 col-sm-6">
+      <a href="/statistika/" class="btn btn-info">Statistika</a>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>T/R</th>
+        <th>F.I.Sh</th>
+        <th>Manzil</th>
+        <th>Maktab</th>
+        <th>Tel.</th>
+        <th>Ota-ona tel</th>
+        <th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody class="table-dark">
+      {% for oquvchi in oquvchi %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ oquvchi.ism }} {{ oquvchi.familiya}}">{{ oquvchi.ism }} {{ oquvchi.familiya }}</td>
+        <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ oquvchi.manzil }}">{{ oquvchi.manzil }}</td>
+        <td>{{ oquvchi.maktab }}</td>
+        <td>{{ oquvchi.telefon }}</td>
+        <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ oquvchi.ota_onasi }} {{ oquvchi.ota_ona_telefon}}">{{ oquvchi.ota_onasi|default:"-" }} {{ oquvchi.ota_ona_telefon|default:"-" }}</td>
+        <td>
+          {% if oquvchi.id in oquvchi_tolov_yili %}
+            <button class="btn btn-success btn-sm">To'lov qabul qilingan</button>
+          {% else %}
+            <a href="/tolov_qabul/{{ oquvchi.id }}/" class="btn btn-warning btn-sm">To'lov qabul qilish</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="text-center">Ma'lumot topilmadi</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+  const ismFamInput = document.getElementById('searchIsmFam');
+  const fanInput = document.getElementById('fan');
+  const oyInput = document.getElementById('oy');
+  const rows = document.querySelectorAll('#oquvchilarTable tr');
+
+  function filterRows() {
+    const searchVal = ismFamInput.value.trim().toLowerCase();
+    const fanVal = fanInput.value.trim().toLowerCase();
+    const oyVal = oyInput.value.trim().toLowerCase();
+
+    rows.forEach(row => {
+      const rowIsm = row.dataset.ism || '';
+      const rowFam = row.dataset.fam || '';
+      const rowFan = row.dataset.fan || '';
+      const rowOy = row.dataset.oy || '';
+
+      const matchSearch = !searchVal || rowIsm.includes(searchVal) || rowFam.includes(searchVal);
+      const matchFan = !fanVal || rowFan.includes(fanVal);
+      const matchOy = !oyVal || rowOy.includes(oyVal);
+
+      row.style.display = (matchSearch && matchFan && matchOy) ? '' : 'none';
+    });
+  }
+
+  ismFamInput.addEventListener('input', filterRows);
+  fanInput.addEventListener('change', filterRows);
+  oyInput.addEventListener('change', filterRows);
+
+  filterRows(); // Sahifa yuklanganda filtrni ishga tushirish
+});
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const limitSelect = document.getElementById('limitSelect');
+
+      limitSelect.addEventListener('change', function() {
+        const limitValue = this.value;
+        const currentUrl = new URL(window.location.href);
+
+        // URLga limit parametrini qo'shamiz
+        currentUrl.searchParams.set('limit', limitValue);
+
+        // Yangi URLga o'tish (avtomatik yangilash)
+        window.location.href = currentUrl.toString();
+      });
+    });
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+    toastElList.forEach(function (toastEl) {
+      var toast = new bootstrap.Toast(toastEl);
+      toast.show();
+    });
+  });
+</script>
+<script>
+        document.getElementById('limitSelect').addEventListener('change', function () {
+            const selectedValue = this.value;
+
+            // URLni yangilash (limit parametri bilan)
+            const url = new URL(window.location.href);
+            url.searchParams.set('limit', selectedValue);
+            url.searchParams.delete('page');  // agar pagination bo‘lsa, uni olib tashlaymiz
+
+            window.location.href = url.toString();  // sahifani qayta yuklaymiz
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Import natijasi — Asosiy markaz{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">{{ importer.title }}: {{ filename }}</h1>
+
+{% for w in report.warnings %}
+  <div class="alert alert-warning py-2">{{ w }}</div>
+{% endfor %}
+
+{% if report.ok %}
+  <div class="alert alert-success">
+    Xato topilmadi. Tasdiqlansa: <strong>{{ report.created }}</strong> ta yangi,
+    <strong>{{ report.updated }}</strong> ta yangilanadi, <strong>{{ report.unchanged }}</strong> ta o'zgarmaydi
+    (jami {{ report.total }} qator). Hali hech narsa saqlanmagan.
+  </div>
+  <form method="post" action="{% url 'exchange:import_confirm' importer.name %}" class="d-inline">
+    {% csrf_token %}
+    <input type="hidden" name="token" value="{{ token }}">
+    <button type="submit" class="btn btn-success">Tasdiqlash va saqlash</button>
+  </form>
+  <a href="{% url 'exchange:import' importer.name %}" class="btn btn-outline-secondary">Bekor qilish</a>
+{% else %}
+  <div class="alert alert-danger">
+    {{ report.errors|length }} ta xato topildi. <strong>Hech narsa saqlanmadi</strong> — xatolarni tuzatib, faylni qaytadan yuklang.
+  </div>
+  <div class="card mb-3">
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead class="thead-light"><tr><th style="width:6rem">Qator</th><th>Sabab</th></tr></thead>
+        <tbody>
+          {% for e in report.shown_errors %}
+            <tr><td>{% if e.row %}{{ e.row }}{% else %}—{% endif %}</td><td>{{ e.message }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if report.hidden_errors %}<p class="small text-muted">Yana {{ report.hidden_errors }} ta xato ko'rsatilmadi.</p>{% endif %}
+  <a href="{% url 'exchange:import' importer.name %}" class="btn btn-primary">Boshqa fayl yuklash</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}To'lov qabul qilish — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0">To'lov qabul qilish</h1>
+      <a href="{% url 'courses:guruh_detail' yozilish.guruh_id %}" class="btn btn-outline-secondary btn-sm">Guruhga qaytish</a>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-6 col-md-4 mb-2"><div class="small text-muted">O'quvchi</div>{{ yozilish.oquvchi.full_name }}</div>
+          <div class="col-6 col-md-4 mb-2"><div class="small text-muted">Guruh</div>{{ yozilish.guruh.nomi }} <span class="text-muted">({{ yozilish.guruh.fan.nomi }})</span></div>
+          <div class="col-6 col-md-4 mb-2"><div class="small text-muted">O'qituvchi</div>{{ yozilish.guruh.oqituvchi.ism }}</div>
+          <div class="col-6 col-md-4"><div class="small text-muted">Oylik narx</div>{{ yozilish.guruh.narx|som }}</div>
+          <div class="col-6 col-md-4"><div class="small text-muted">Chegirma</div>{{ yozilish.chegirma|floatformat:"-2" }}%</div>
+          <div class="col-6 col-md-4"><div class="small text-muted">To'lanishi kerak</div><strong>{{ kutilgan|som }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    {% if qabul_mumkin %}
+      <div class="card mb-4">
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_fields.html" %}
+            <button type="submit" class="btn btn-success"><i class="fas fa-check mr-1"></i>To'lovni qabul qilish</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-warning">
+        Bu yozilish <strong>{{ yozilish.get_holat_display|lower }}</strong> — to'lov faqat guruhdagi faol o'quvchidan qabul qilinadi.
+      </div>
+    {% endif %}
+
+    <h2 class="h5">To'lovlar tarixi</h2>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="thead-light">
+            <tr><th>Oy</th><th class="text-right">Summa</th><th>Sana</th><th>Holat</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for t in tolovlar %}
+              <tr {% if t.is_cancelled %}class="text-muted"{% endif %}>
+                <td>{{ t.davr.month|oy_nomi }} {{ t.davr.year }}</td>
+                <td class="text-right text-nowrap">{{ t.summa|som }}</td>
+                <td>{{ t.tolangan_vaqt|date:"d.m.Y H:i" }}</td>
+                <td>{% if t.is_cancelled %}<span class="badge badge-secondary">Bekor qilingan</span>{% else %}<span class="badge badge-success">Amalda</span>{% endif %}</td>
+                <td class="text-right"><a href="{% url 'billing:chek' t.uuid %}" class="btn btn-sm btn-outline-secondary" title="Chek"><i class="fas fa-receipt"></i></a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">Hali to'lov yo'q.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

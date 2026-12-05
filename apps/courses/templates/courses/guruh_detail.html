@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load ui billing_tags %}
+
+{% block title %}{{ guruh.nomi }} — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-2 mb-md-0">
+    {{ guruh.nomi }}
+    {% if not guruh.faol %}<span class="badge badge-secondary">Arxivda</span>{% endif %}
+    {% if guruh.kutish %}<span class="badge badge-warning">Kutish</span>{% endif %}
+  </h1>
+  <div>
+    <a href="{% url 'courses:guruh_list' %}" class="btn btn-outline-secondary">Guruhlar</a>
+    {% if can_edit %}
+      <a href="{% url 'courses:guruh_update' guruh.pk %}" class="btn btn-outline-primary"><i class="fas fa-edit mr-1"></i>Tahrirlash</a>
+    {% endif %}
+    {% if can_enroll and guruh.faol %}
+      <a href="{% url 'courses:oquvchilar' guruh.pk %}" class="btn btn-primary"><i class="fas fa-user-plus mr-1"></i>O'quvchi qo'shish</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-6 col-md-3 mb-2 mb-md-0"><div class="small text-muted">Fan</div>{{ guruh.fan.nomi }}</div>
+      <div class="col-6 col-md-3 mb-2 mb-md-0"><div class="small text-muted">O'qituvchi</div>{{ guruh.oqituvchi.ism }}</div>
+      <div class="col-6 col-md-2"><div class="small text-muted">Daraja</div>{{ guruh.get_daraja_display }}</div>
+      <div class="col-6 col-md-2"><div class="small text-muted">Oylik narx</div>{{ guruh.narx|som }}</div>
+      <div class="col-6 col-md-2"><div class="small text-muted">Faol o'quvchilar</div>{{ guruh.oquvchilar_soni }}</div>
+    </div>
+  </div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="form-row align-items-end">
+    <div class="form-group col-md-5 mb-md-0">
+      <label for="q" class="small text-muted mb-1">Qidiruv (ism, familiya, telefon)</label>
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control">
+    </div>
+    <div class="form-group col-md-3 mb-md-0">
+      <label for="holat" class="small text-muted mb-1">Holat</label>
+      <select id="holat" name="holat" class="form-control">
+        {% for value, label in holat_choices %}
+          <option value="{{ value }}" {% if value == holat %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group col-md-2 mb-md-0">
+      <label for="limit" class="small text-muted mb-1">Qatorlar</label>
+      <select id="limit" name="limit" class="form-control">
+        {% for value in limit_choices %}
+          <option value="{{ value }}" {% if value == limit %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-primary btn-block"><i class="fas fa-search mr-1"></i>Qidirish</button>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="thead-light">
+        <tr>
+          <th>F.I.Sh.</th>
+          <th>Telefon</th>
+          <th>Boshlangan</th>
+          <th>Tugagan</th>
+          <th>Chegirma</th>
+          <th>Oylik narx</th>
+          <th>Holat</th>
+          {% if can_enroll or can_discount or user|can_pay %}<th class="text-right">Amallar</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for y in yozilishlar %}
+          <tr>
+            <td>{{ y.oquvchi.full_name }}</td>
+            <td>{{ y.oquvchi.telefon }}</td>
+            <td>{{ y.boshlangan|date:"d.m.Y" }}</td>
+            <td>{% if y.tugagan %}{{ y.tugagan|date:"d.m.Y" }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td>{{ y.chegirma }}%</td>
+            <td class="text-nowrap">{{ y.chegirmali_narx|som }}</td>
+            <td>
+              {% if y.holat == "faol" %}
+                <span class="badge badge-success">{{ y.get_holat_display }}</span>
+              {% elif y.holat == "toxtatilgan" %}
+                <span class="badge badge-warning">{{ y.get_holat_display }}</span>
+              {% else %}
+                <span class="badge badge-secondary">{{ y.get_holat_display }}</span>
+              {% endif %}
+            </td>
+            {% if can_enroll or can_discount or user|can_pay %}
+              <td class="text-right text-nowrap">
+                {% if y.holat == "faol" and user|can_pay %}
+                  <a href="{% url 'billing:qabul' y.pk %}" class="btn btn-sm btn-success" title="To'lov qabul qilish">
+                    <i class="fas fa-money-bill-wave"></i>
+                  </a>
+                {% endif %}
+                {% if y.holat != "tugagan" %}
+                  {% if can_discount %}
+                    <form method="post" action="{% url 'courses:yozilish_discount' guruh.pk y.pk %}" class="form-inline d-inline-flex">
+                      {% csrf_token %}
+                      <input type="number" name="chegirma" value="{{ y.chegirma }}" min="0" max="100" step="0.01"
+                             class="form-control form-control-sm mr-1" style="width: 5.5rem" aria-label="Chegirma (%)">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary" title="Chegirmani saqlash">
+                        <i class="fas fa-percent"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                  {% if can_enroll %}
+                    {% if y.holat == "faol" %}
+                      <form method="post" action="{% url 'courses:yozilish_pause' guruh.pk y.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-warning" title="To'xtatish">
+                          <i class="fas fa-pause"></i>
+                        </button>
+                      </form>
+                    {% else %}
+                      <form method="post" action="{% url 'courses:yozilish_resume' guruh.pk y.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-success" title="Davom ettirish">
+                          <i class="fas fa-play"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                    <button type="button" class="btn btn-sm btn-outline-danger" title="Guruhdan chiqarish"
+                            data-toggle="modal" data-target="#confirmDeleteModal"
+                            data-action="{% url 'courses:yozilish_finish' guruh.pk y.pk %}"
+                            data-title="Guruhdan chiqarishni tasdiqlang"
+                            data-text="{{ y.oquvchi.full_name }} guruhdan chiqariladi (yozilish tugatiladi). Tarix saqlanadi."
+                            data-confirm="Ha, chiqarish" data-btn="btn-danger">
+                      <i class="fas fa-user-minus"></i>
+                    </button>
+                  {% endif %}
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{% if can_enroll or can_discount or user|can_pay %}8{% else %}7{% endif %}" class="text-center text-muted py-4">
+              {% if q %}«{{ q }}» bo'yicha hech narsa topilmadi.{% else %}Bu holatda o'quvchilar yo'q.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="mt-3">{% include "partials/pagination.html" %}</div>
+{% endblock %}

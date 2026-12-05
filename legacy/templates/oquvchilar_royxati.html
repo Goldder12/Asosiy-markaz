@@ -1,0 +1,343 @@
+{% extends 'base.html'%}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O‘quvchilar Ro‘yxati</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .btn2 {
+          border-radius: 12px;
+          font-size: 16px;
+          padding: 12px 25px;
+          transition: all 0.3s ease;
+          width: 100%;
+        }
+
+        .btn:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            }
+            .btn-dark {
+                background: linear-gradient(90deg, #3c3f41, #232526);
+                color: #000000;
+            }
+            .btn-success {
+                background: linear-gradient(90deg, #38ef7d, #11998e);
+                color: #000000;
+            }
+            .btn-warning {
+                background: linear-gradient(90deg, #ff9966, #ff5e62);
+                color: #000000;
+            }
+            .btn-info {
+                background: linear-gradient(90deg, #17a2b8, #6dd5ed);
+                color: #000000;
+            }
+            .btn-dark:hover {
+                background: linear-gradient(90deg, #1b1e23, #353a40);
+                color: #fff;
+            }
+
+            .btn-success:hover {
+                background: linear-gradient(90deg, #155d27, #28a745);
+                color: #fff;
+            }
+
+            .btn-warning:hover {
+                background: linear-gradient(90deg, #ff5733, #ffc107);
+                color: #fff;
+            }
+
+            .btn-info:hover {
+                background: linear-gradient(90deg, #077587, #17a2b8);
+                color: #fff;
+            }
+
+            .form-control {
+              border-radius: 12px;
+              box-shadow: none;
+              border: 1px solid #ced4da;
+              transition: border-color 0.3s ease;
+            }
+
+            .form-control:focus {
+              border-color: #6e7fdb;
+              box-shadow: 0 0 5px rgba(110, 127, 219, 0.8);
+            }
+
+            .table {
+                width: 100%;
+                white-space: nowrap; /* Matnni o'ralishini oldini oladi */
+            }
+            .pagination {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+                margin-top: 20px;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 10px;
+            }
+
+            .pagination-link {
+                background-color: #007bff;
+                color: #fff;
+                border: 1px solid #007bff;
+                width: 40px;       /* ⭐️ Har bir button kengligi */
+                height: 40px;      /* ⭐️ Har bir button balandligi */
+                line-height: 20px; /* Matnni vertikal o‘rtaga tushirish uchun */
+                padding: 6px 12px;
+                text-decoration: none;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: background-color 0.3s;
+                flex-shrink: 0;
+            }
+
+            .pagination-link:hover,
+            .pagination-link:focus {
+                background-color: #0056b3;
+            }
+
+            .pagination-link.active {
+                background-color: #28a745;
+                cursor: default;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 class="text-center my-4"> O‘quvchilar Ro‘yxati</h2>
+
+        <div class="row">
+            <div class="col-md-2 mb-2">
+                <a href="/yangi_oquvchi/"><button type="button" class="btn btn-info" data-bs-toggle="modal" >O'quvchi qo'shish</button></a>
+            </div>
+            <div class="col-md-2 mb-2">
+                <a href="/export2/"><button type="button" class="btn btn-info" data-bs-toggle="modal" >Export qilish</button></a>
+            </div>
+            <div class="col-md-2 mb-2">
+                <a href="/import2/"><button type="button" class="btn btn-info" data-bs-toggle="modal" >Import qilish</button></a>
+            </div>
+
+            <div class="col-md-4 mb-2">
+                <input type="text" id="searchInput" class="form-control" placeholder="Qidirish...">
+            </div>
+            <div class="col-md-2 mb-2">
+                <select id="limitSelect" class="form-control" style=" display: inline-block; margin-bottom: 1rem;">
+                    <option value="10" {% if request.GET.limit == "10" %}selected{% endif %}>10</option>
+                    <option value="25" {% if request.GET.limit == "25" %}selected{% endif %}>25</option>
+                    <option value="50" {% if request.GET.limit == "50" %}selected{% endif %}>50</option>
+                    <option value="100" {% if request.GET.limit == "100" %}selected{% endif %}>100</option>
+                    <option value="all" {% if request.GET.limit == "all" %}selected{% endif %}>Hammasi</option>
+                </select>
+            </div>
+
+
+        </div>
+        {% if messages %}
+  <div aria-live="polite" aria-atomic="true" class="position-relative">
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+      {% for message in messages %}
+        {% with message.tags as tag %}
+          <div class="toast align-items-center text-white
+                      {% if 'success' in tag %}bg-success
+                      {% elif 'error' in tag %}bg-danger
+                      {% elif 'warning' in tag %}bg-warning
+                      {% elif 'info' in tag %}bg-info
+                      {% else %}bg-secondary
+                      {% endif %} border-0 show"
+               role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+            <div class="d-flex">
+              <div class="toast-body">
+                {{ message }}
+              </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Yopish"></button>
+            </div>
+          </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+      toastElList.forEach(function (toastEl) {
+        var toast = new bootstrap.Toast(toastEl);
+        toast.show();
+      });
+    });
+  </script>
+{% endif %}
+
+        <div class="table-responsive">
+            <table id="myTable" class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>T/R</th>
+                        <th onclick="sortTable(1)">F.I.Sh</th>
+                        <th onclick="sortTable(2)">Manzil</th>
+                        <th onclick="sortTable(3)">Maktab</th>
+                        <th onclick="sortTable(4)">Tel.</th>
+                        <th onclick="sortTable(5)">Ota-ona tel</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody class="table-dark" id="oquvchilarTable">
+                    {% for oquvchi in oquvchilar %}
+                        <tr data-index="{{ forloop.counter }}">
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ oquvchi.ism }} {{ oquvchi.familiya }}</td>
+                            <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ oquvchi.manzil }}">{{ oquvchi.manzil }}</td>
+                            <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ oquvchi.maktab }}">{{ oquvchi.maktab }}</td>
+                            <td>{{ oquvchi.telefon }}</td>
+                            <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ oquvchi.ota_onasi }} {{ oquvchi.ota_ona_telefon }}">
+                                {{ oquvchi.ota_onasi|default:"-" }} {{ oquvchi.ota_ona_telefon|default:"-" }}
+                            </td>
+                            <td>
+                                <a href="/oquvchi_tahrir/{{ oquvchi.id }}" class="btn btn-warning btn-sm">Tahrirlash</a>
+                                <button class="btn btn-danger btn-sm delete-btn" data-id="{{ oquvchi.id }}" data-bs-toggle="modal" data-bs-target="#myModal2">
+                                    O'chirish
+                                </button>
+                            </td>
+                        </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center">Ma'lumot topilmadi</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    <!-- Bootstrap JS & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+       function loadOquvchilar(url) {
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("oquvchilarTable").innerHTML = data.html;
+            })
+            .catch(error => console.error('Xatolik:', error));
+        }
+
+        document.getElementById("searchInput").addEventListener("keyup", function() {
+            let searchText = this.value.trim();
+            loadOquvchilar(`/qidiruv_oquvchi/?q=${encodeURIComponent(searchText)}`);
+        });
+
+        document.querySelectorAll('.pagination-link').forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                loadOquvchilar(link.getAttribute("href"));
+            });
+        });
+    </script>
+    <script>
+        document.getElementById('limitSelect').addEventListener('change', function () {
+            const selectedValue = this.value;
+
+            // URLni yangilash (limit parametri bilan)
+            const url = new URL(window.location.href);
+            url.searchParams.set('limit', selectedValue);
+            url.searchParams.delete('page');  // agar pagination bo‘lsa, uni olib tashlaymiz
+
+            window.location.href = url.toString();  // sahifani qayta yuklaymiz
+        });
+    </script>
+    <script>
+        function sortTable(n) {
+            var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+            table = document.getElementById("myTable");
+            switching = true;
+            dir = "asc"; // Saralash tartibi (o'sish)
+
+            while (switching) {
+                switching = false;
+                rows = table.rows;
+
+                for (i = 1; i < (rows.length - 1); i++) {  // Birinchi qatorni (sarlavha) o'tkazib yuboradi
+                    shouldSwitch = false;
+                    x = rows[i].getElementsByTagName("TD")[n].innerHTML.toLowerCase();  // Alifbo tartibida (kichik harf bilan)
+                    y = rows[i + 1].getElementsByTagName("TD")[n].innerHTML.toLowerCase();  // Alifbo tartibida (kichik harf bilan)
+
+                    if (dir == "asc") {
+                        if (x > y) {
+                            shouldSwitch = true;
+                            break;
+                        }
+                    } else if (dir == "desc") {
+                        if (x < y) {
+                            shouldSwitch = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (shouldSwitch) {
+                    rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+                    switching = true;
+                    switchcount++;
+                } else {
+                    if (switchcount == 0 && dir == "asc") {
+                        dir = "desc";
+                        switching = true;
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+      document.querySelectorAll(".delete-btn").forEach(button => {
+        button.addEventListener("click", function(event) {
+          let id = this.getAttribute("data-id");
+
+          // 1-bosqich: Ogohlantirish
+          let warning = confirm("⚠️ Siz ushbu o‘quvchini o‘chirsangiz, bazada muammolar bo‘lishi mumkin. Davom etishni xohlaysizmi?");
+          if (!warning) {
+            event.preventDefault();
+            return;
+          }
+
+          // 2-bosqich: Ikkinchi tasdiqlash
+          let confirmation = confirm("❗ Rostan ham o‘chirishni xohlaysizmi?");
+          if (!confirmation) {
+            event.preventDefault();
+            return;
+          }
+
+          // To‘g‘ri yo‘naltirish URL'si asosida o‘chirish
+          window.location.href = "/oquvchi/" + id + "/delete/";
+        });
+      });
+    </script>
+    <script>
+      const deleteButtons = document.querySelectorAll('.delete-btn');
+      const deleteForm = document.getElementById('delete-form');
+
+      deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          deleteForm.action = `/oquvchi/${id}/delete/`; // o‘quvchi uchun mos URL
+        });
+      });
+    </script>
+
+</body>
+</html>
+{% endblock %}

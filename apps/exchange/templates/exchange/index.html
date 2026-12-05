@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Import / Eksport — Asosiy markaz{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Import / Eksport</h1>
+
+{% if exports %}
+<h2 class="h5 mt-3">Eksport</h2>
+<div class="row">
+  {% for e in exports %}
+  <div class="col-md-6 mb-3">
+    <form method="get" action="{% url 'exchange:export' e.nom %}" class="card h-100">
+      <div class="card-body">
+        <h3 class="h6">{{ e.title }}</h3>
+        <p class="small text-muted">{{ e.description }}</p>
+        {% for name, label, kind in e.filters %}
+          <div class="form-group mb-2">
+            <label class="small mb-0">{{ label }}
+              <input type="{{ kind }}" name="{{ name }}" class="form-control form-control-sm">
+            </label>
+          </div>
+        {% endfor %}
+        <div class="form-inline">
+          <select name="format" class="form-control form-control-sm mr-2" aria-label="Format">
+            {% for value, label in formats %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-download mr-1"></i>Yuklab olish</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if imports %}
+<h2 class="h5 mt-3">Import</h2>
+<div class="list-group mb-3">
+  {% for i in imports %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <span>{{ i.title }}</span>
+    <span>
+      <a href="{% url 'exchange:template' i.nom %}" class="btn btn-sm btn-outline-secondary">Shablon</a>
+      <a href="{% url 'exchange:import' i.nom %}" class="btn btn-sm btn-outline-primary">Import qilish</a>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+<p class="small text-muted">Import avval tekshiriladi va natija ko'rsatiladi; faqat tasdiqlaganingizdan keyin saqlanadi.</p>
+{% endif %}
+{% endblock %}

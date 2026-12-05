@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}{{ oqituvchi.ism }} — maosh — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-2 mb-md-0">{{ oqituvchi.ism }} — maosh {% if not oqituvchi.faol %}<span class="badge badge-secondary">Arxivda</span>{% endif %}</h1>
+  <a href="{% url 'billing:maosh_list' %}" class="btn btn-outline-secondary">O'qituvchilar</a>
+</div>
+
+<div class="row mb-3">
+  <div class="col-6 col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">Hisoblangan</div><strong>{{ jami.hisoblangan|som }}</strong></div></div>
+  <div class="col-6 col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">To'langan</div><strong>{{ jami.tolangan|som }}</strong></div></div>
+  <div class="col-6 col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">Tuzatish / storno</div><strong>{{ jami.tuzatish|som }}</strong></div></div>
+  <div class="col-6 col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">Qoldiq</div><strong class="{% if jami.balans < 0 %}text-danger{% else %}text-success{% endif %}">{{ jami.balans|som }}</strong></div></div>
+</div>
+{% if jami.balans < 0 %}
+  <div class="alert alert-warning">Qoldiq manfiy: to'lov bekor qilingandan keyin o'qituvchi markazdan ortiqcha olgan.</div>
+{% endif %}
+
+<div class="row">
+  <div class="col-lg-5 mb-3">
+    <div class="card">
+      <div class="card-header">Maosh to'lash</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button type="submit" class="btn btn-primary"><i class="fas fa-money-bill-wave mr-1"></i>To'lash</button>
+          <div class="small text-muted mt-2">Qoldiqdan ortiq to'lab bo'lmaydi.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7 mb-3">
+    <div class="card mb-3">
+      <div class="card-header">Oylar bo'yicha</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="thead-light">
+            <tr><th>Oy</th><th class="text-right">Hisoblangan</th><th class="text-right">To'langan</th><th class="text-right">Tuzatish</th><th class="text-right">Jami</th></tr>
+          </thead>
+          <tbody>
+            {% for o in oylar %}
+              <tr>
+                <td>{{ o.davr.month|oy_nomi }} {{ o.davr.year }}</td>
+                <td class="text-right text-nowrap">{{ o.hisoblangan|som }}</td>
+                <td class="text-right text-nowrap">{{ o.tolangan|som }}</td>
+                <td class="text-right text-nowrap">{{ o.tuzatish|som }}</td>
+                <td class="text-right text-nowrap">{{ o.jami|som }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">Operatsiya yo'q.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">So'nggi operatsiyalar (jurnal) <small class="text-muted">— oxirgi {{ operatsiyalar_limit }} ta</small></div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead class="thead-light">
+        <tr><th>Vaqt</th><th>Turi</th><th>Oy</th><th>Izoh</th><th class="text-right">Summa</th></tr>
+      </thead>
+      <tbody>
+        {% for op in operatsiyalar %}
+          <tr>
+            <td class="text-nowrap">{{ op.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ op.get_turi_display }}</td>
+            <td>{{ op.davr.month|oy_nomi }} {{ op.davr.year }}</td>
+            <td>
+              {% if op.tolov %}{{ op.tolov.yozilish.oquvchi.full_name }} ({{ op.tolov.yozilish.guruh.nomi }}){% endif %}
+              {{ op.izoh }}
+            </td>
+            <td class="text-right text-nowrap {% if op.summa < 0 %}text-danger{% else %}text-success{% endif %}">{{ op.summa|som }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">Operatsiya yo'q.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

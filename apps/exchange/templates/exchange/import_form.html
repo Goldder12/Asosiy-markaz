@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ importer.title }} importi — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ importer.title }}ni import qilish</h1>
+  <a href="{% url 'exchange:index' %}" class="btn btn-outline-secondary">Orqaga</a>
+</div>
+
+<div class="row">
+  <div class="col-md-7 mb-3">
+    <form method="post" enctype="multipart/form-data" class="card card-body">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+      <div class="form-group">
+        <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+        <input type="file" name="file" id="{{ form.file.id_for_label }}" class="form-control-file" accept=".xlsx,.csv" required>
+        {% for error in form.file.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary">Tekshirish va ko'rib chiqish</button>
+      <small class="form-text text-muted">Bu bosqichda hech narsa saqlanmaydi.</small>
+    </form>
+  </div>
+  <div class="col-md-5 mb-3">
+    <div class="card card-body">
+      <h2 class="h6">Kerakli ustunlar</h2>
+      <ul class="small pl-3 mb-2">
+        {% for c in columns %}<li>{{ c.header }}{% if c.required %} <span class="text-danger">*</span>{% endif %}</li>{% endfor %}
+      </ul>
+      <a href="{% url 'exchange:template' nom %}" class="btn btn-sm btn-outline-secondary">Shablonni yuklab olish</a>
+      <p class="small text-muted mt-2 mb-0">Eksport qilingan faylni ham to'g'ridan-to'g'ri import qilish mumkin. Maosh/balans import orqali o'zgarmaydi.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

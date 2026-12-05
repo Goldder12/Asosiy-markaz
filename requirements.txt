@@ -1,0 +1,3 @@
+# Ishlab chiqish uchun: pip install -r requirements.txt
+# Production uchun: pip install -r requirements/prod.txt
+-r requirements/dev.txt

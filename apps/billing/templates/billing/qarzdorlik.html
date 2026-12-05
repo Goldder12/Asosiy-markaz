@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Qarzdorlik — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-2 mb-md-0">Qarzdorlik — {{ davr }}</h1>
+  <a href="{% url 'billing:list' %}" class="btn btn-outline-secondary">To'lovlar</a>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="form-row align-items-end">
+    <div class="form-group col-md-3 mb-md-0">
+      <label for="{{ filter_form.davr.id_for_label }}" class="small text-muted mb-1">Oy</label>
+      <input type="month" name="davr" id="{{ filter_form.davr.id_for_label }}" class="form-control"
+             value="{{ davr.yil }}-{{ davr.oy|stringformat:'02d' }}">
+    </div>
+    <div class="form-group col-md-3 mb-md-0">
+      <label for="{{ filter_form.guruh.id_for_label }}" class="small text-muted mb-1">Guruh</label>
+      {{ filter_form.guruh }}
+    </div>
+    <div class="form-group col-md-3 mb-md-0">
+      <label for="q" class="small text-muted mb-1">O'quvchi</label>
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control">
+    </div>
+    <div class="form-group col-md-2 mb-md-0">
+      <div class="custom-control custom-checkbox">
+        <input type="checkbox" class="custom-control-input" id="hammasi" name="hammasi" value="on" {% if filter_form.hammasi.value %}checked{% endif %}>
+        <label class="custom-control-label small" for="hammasi">Qarzi yo'qlarni ham</label>
+      </div>
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-outline-primary btn-block" title="Ko'rsatish"><i class="fas fa-search"></i></button>
+    </div>
+  </div>
+</form>
+
+<div class="row mb-3">
+  <div class="col-md-4 mb-2"><div class="card card-body py-2"><div class="small text-muted">Kutilgan (chegirma bilan)</div><strong>{{ report.kutilgan|som }}</strong></div></div>
+  <div class="col-md-4 mb-2"><div class="card card-body py-2"><div class="small text-muted">To'langan</div><strong>{{ report.tolangan|som }}</strong></div></div>
+  <div class="col-md-4 mb-2"><div class="card card-body py-2"><div class="small text-muted">Qarz</div><strong class="text-danger">{{ report.qarz|som }}</strong></div></div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="thead-light">
+        <tr>
+          <th>O'quvchi</th>
+          <th>Telefon</th>
+          <th>Guruh</th>
+          <th class="text-right">Kutilgan</th>
+          <th class="text-right">To'langan</th>
+          <th class="text-right">Qarz</th>
+          {% if can_pay %}<th class="text-right">Amal</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in qatorlar %}
+          <tr>
+            <td>{{ r.yozilish.oquvchi.full_name }}</td>
+            <td>{{ r.yozilish.oquvchi.telefon }}</td>
+            <td>{{ r.yozilish.guruh.nomi }}</td>
+            <td class="text-right text-nowrap">{{ r.kutilgan|som }}</td>
+            <td class="text-right text-nowrap">{{ r.tolangan|som }}</td>
+            <td class="text-right text-nowrap {% if r.qarz %}text-danger font-weight-bold{% endif %}">{{ r.qarz|som }}</td>
+            {% if can_pay %}
+              <td class="text-right">
+                <a href="{% url 'billing:qabul' r.yozilish.pk %}?davr={{ davr.yil }}-{{ davr.oy|stringformat:'02d' }}" class="btn btn-sm btn-success" title="To'lov qabul qilish"><i class="fas fa-money-bill-wave"></i></a>
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="{% if can_pay %}7{% else %}6{% endif %}" class="text-center text-muted py-4">Qarzdor o'quvchi yo'q.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="small text-muted mt-2">Hisobot faol yozilishlar bo'yicha (hozirgi holat). Jami qiymatlar filtrga mos barcha qatorlar uchun.</p>
+
+<div class="mt-3">{% include "partials/pagination.html" %}</div>
+{% endblock %}

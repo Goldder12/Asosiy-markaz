@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h3 mb-3">{{ title }}</h1>
+    <div class="card">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex justify-content-between">
+            <a href="{% url 'students:list' %}" class="btn btn-outline-secondary">Bekor qilish</a>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

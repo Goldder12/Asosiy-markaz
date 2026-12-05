@@ -1,0 +1,240 @@
+
+
+
+    {% extends 'base.html' %}
+
+    {% block content %}
+    {% load humanize %}
+    <div class="container">
+        <div class="row">
+            <div class="col-12 ">
+                <h2>Bugungi To'lov Statistikasi <i class="fa-solid fa-chart-simple"></i> <a href="/exportbugun/"><button class="btn btn-info">Yuklash <i class="fas fa-download"></i></button></a></h2>
+             <form method="get">
+                <div class="row mb-2">
+                    <div class="col-md-3 col-sm-6 ">
+                        <label for="b_ism">Ism</label>
+                        <input type="text" id="b_ism" name="b_ism" placeholder="Ism..." class="form-control">
+                    </div>
+                    <div class="col-md-3 col-sm-6 ">
+                        <label for="b_ism">Familiya</label>
+                        <input type="text" id="b_fam" name="b_fam" placeholder="Familiya..." class="form-control">
+                    </div>
+                    <div class="col-md-3 col-sm-6 ">
+                        <label for="b_fan">Fan</label>
+                        <select name="b_fan" class="form-control" id="b_fan">
+                            <option value=""> Barchasi  </option>
+                            {% for i in fan %}
+                            <option value="{{i.id}}"> {{i.nomi}} </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-sm-6 ">
+                        <br>
+                        <button class="btn btn-info btn-block mt-2">Qidirish <i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+             </form>
+                <div class="table-responsive" >
+                    <table class="table table-dark table-bordered table-hover">
+                        <tr>
+                            <th> Tr </th>
+                            <th>Familiya Ismi</th>
+                            <th>Fan,Guruh</th>
+                            <th>Oylik Tolov</th>
+                            <th>To'landi</th>
+                            <th>O'qituvchi</th>
+                            <th>Oy</th>
+                            <th>Sana</th>
+                            <th>Amallar</th>
+                        </tr>
+                        <tbody>
+                        {% for i in bugun_tolov %}
+                            <tr class="border ">
+                                 <td>{{forloop.counter}} </td>
+                                 <td style="max-width: 193px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{i.oquvchi.ism }} {{i.oquvchi.familiya}}">{{i.oquvchi.ism }} {{i.oquvchi.familiya}}</td>
+                                 <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{i.fan}},{{i.guruh}}">{{i.fan}},{{i.guruh}}</td>
+                                 <td>{{i.guruh.narx|intcomma}} so'm</td>
+                                 <td>{{i.summa|intcomma}} so'm</td>
+                                 <td>{{i.oqituvchi}}</td>
+                                 <td>{{i.oy}}</td>
+                                 <td>{{i.sana.date}}</td>
+                                 <td>
+                                     <a href="{% url 'tolov_edit' i.id i.oquvchi.id %}">
+                                        <button class="btn btn-warning ms-1 mt-2"><i class="fas fa-edit"></i></button>
+                                     </a>
+                                     <a href="/chek/{{i.id}}/">
+                                        <button class="btn btn-success mc-1 mt-2"><i class="fas fa-file-invoice-dollar"></i></button>
+                                     </a>
+                                 </td>
+                            </tr>
+                        {% endfor %}
+                            <tr class="border ">
+                                 <td colspan="4" class="text-center"><b>Jami</b></td>
+
+                                 <td><b>{{bugun_jami_gurux_summa.a|intcomma}} so'm</b></td>
+                                 <td><b>{{bugun_jami_summa.a|intcomma}} so'm</b></td>
+                                 <td></td>
+                                 <td><b>{{bugun}}</b></td>
+                                 <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% if messages %}
+          <div aria-live="polite" aria-atomic="true" class="position-relative">
+            <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+              {% for message in messages %}
+                {% with message.tags as tag %}
+                  <div class="toast align-items-center text-white
+                              {% if 'success' in tag %}bg-success
+                              {% elif 'error' in tag %}bg-danger
+                              {% elif 'warning' in tag %}bg-warning
+                              {% elif 'info' in tag %}bg-info
+                              {% else %}bg-secondary
+                              {% endif %} border-0 show"
+                       role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                      <div class="toast-body">
+                        {{ message }}
+                      </div>
+                      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Yopish"></button>
+                    </div>
+                  </div>
+                {% endwith %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+              toastElList.forEach(function (toastEl) {
+                var toast = new bootstrap.Toast(toastEl);
+                toast.show();
+              });
+            });
+          </script>
+        {% endif %}
+        <div class="row mt-5">
+            <div class="col-12 " >
+                <h2>Jami To'lov Statistikasi <i class="fa-solid fa-chart-simple"></i> <a href="/exportstatistika/"><button class="btn btn-info">Yuklash <i class="fas fa-download"></i></button></a></h2>
+
+                <form method="get">
+                    <div class="row mb-2">
+                    <div class="col-md-3 col-sm-6">
+                        <label for="ism">Ism Familiya</label>
+                        <input type="text" id="ism" name="ism" placeholder="Ism Familiya..." class="form-control">
+                    </div>
+
+                    <div class="col-md-2 col-sm-6">
+                        <label for="fan">Fan</label>
+                        <select name="fan" class="form-control" id="fan">
+                            <option value=""> Barchasi  </option>
+                            {% for i in fan %}
+                            <option value="{{i.id}}"> {{i.nomi}} </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 col-sm-3">
+                        <label for="oy">Oy</label>
+                        <select name="oy" class="form-control" id="oy">
+                            <option value=""> Barchasi  </option>
+                            {%for oy in oylar.values%}
+                            <option value="{{oy}}">{{oy}}</option>
+                            {%endfor%}
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-3">
+                        <label for="oy">Dan</label> <br>
+                        <input type="date" name="dan" class="form-control">
+                    </div>
+                    <div class="col-md-2 col-sm-3">
+                        <label for="oy">Gacha</label> <br>
+                        <input type="date" name="gacha" class="form-control">
+                    </div>
+
+                    <div class="col-md-1 col-sm-3">
+                        <br>
+                        <center>
+                            <button class="btn btn-info mt-2"><i class="fas fa-search"></i></button>
+                        </center>
+                    </div>
+                     </div>
+                </form>
+
+                <table class="table table-dark table-responsive table-bordered table-hover" >
+                    <tr>
+                        <th> Tr </th>
+                        <th>Familiya Ismi</th>
+                        <th>Fan,Guruh</th>
+                        <th>Oylik Tolov</th>
+                        <th>To'landi</th>
+                        <th>O'qituvchi</th>
+                        <th>Oy</th>
+                        <th>Sana</th>
+                        <th>Amallar</th>
+                    </tr>
+                    <tbody>
+                    {% for i in tolov %}
+                        <tr>
+                             <td>{{forloop.counter}} </td>
+                             <td style="max-width: 193px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{i.oquvchi.ism }} {{i.oquvchi.familiya}}">{{i.oquvchi.ism }} {{i.oquvchi.familiya}}</td>
+                             <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{i.fan}},{{i.guruh}}">{{i.fan}},{{i.guruh}}</td>
+                             <td>{{i.guruh.narx|intcomma}} so'm</td>
+                             <td>{{i.summa|intcomma}} so'm</td>
+                             <td>{{i.oqituvchi}}</td>
+                             <td>{{i.oy}}</td>
+                             <td>{{i.sana.date}}</td>
+                             <td>
+                                 <a href="{% url 'tolov_edit' i.id i.oquvchi.id %}">
+                                    <button class="btn btn-warning ms-1 mt-2"><i class="fas fa-edit"></i></button>
+                                 </a>
+                                 <a href="/chek/{{i.id}}/">
+                                    <button class="btn btn-success mc-1 mt-2"><i class="fas fa-file-invoice-dollar"></i></button>
+                                 </a>
+                             </td>
+                        </tr>
+
+                    {% endfor %}
+                    <tr class="border ">
+                             <td colspan="4" class="text-center">
+                                 <select id="limitSelect" class="form-control" style="display: inline-block;">
+                                      <option value="10" {% if request.GET.limit == "10" %}selected{% endif %}>10</option>
+                                      <option value="25" {% if request.GET.limit == "25" %}selected{% endif %}>25</option>
+                                      <option value="50" {% if request.GET.limit == "50" %}selected{% endif %}>50</option>
+                                      <option value="100" {% if request.GET.limit == "100" %}selected{% endif %}>100</option>
+                                      <option value="all" {% if request.GET.limit == "all" %}selected{% endif %}>Hammasi</option>
+                                  </select>
+                             </td>
+                             <td><b>{{jami_gurux_summa.a|intcomma}} so'm</b></td>
+                             <td><b>{{jami_summa.a|intcomma}} so'm</b></td>
+                             <td></td>
+                             <td><b>{{bugun}}</b></td>
+                             <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("limitSelect").addEventListener("change", function () {
+            const selectedLimit = this.value;
+            const params = new URLSearchParams(window.location.search);
+
+            if (selectedLimit === "all") {
+                params.delete("limit");
+            } else {
+                params.set("limit", selectedLimit);
+            }
+
+            window.location.search = params.toString();
+        });
+    </script>
+
+{% endblock %}
+

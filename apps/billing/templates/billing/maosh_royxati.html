@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Maosh — Asosiy markaz{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">O'qituvchilar maoshi</h1>
+
+<form method="get" class="card card-body mb-3">
+  <div class="form-row align-items-end">
+    <div class="form-group col-md-6 mb-md-0">
+      <label for="q" class="small text-muted mb-1">Qidiruv (ism, telefon)</label>
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control">
+    </div>
+    <div class="form-group col-md-3 mb-md-0">
+      <label for="holat" class="small text-muted mb-1">Holat</label>
+      <select id="holat" name="holat" class="form-control">
+        {% for value, label in holat_choices %}
+          <option value="{{ value }}" {% if value == holat %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-outline-primary btn-block"><i class="fas fa-search mr-1"></i>Qidirish</button>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="thead-light">
+        <tr><th>O'qituvchi</th><th>Telefon</th><th class="text-right">Foiz</th><th class="text-right">Qoldiq (balans)</th><th class="text-right">Amal</th></tr>
+      </thead>
+      <tbody>
+        {% for o in oqituvchilar %}
+          <tr>
+            <td>{{ o.ism }}{% if not o.faol %} <span class="badge badge-secondary">Arxivda</span>{% endif %}</td>
+            <td>{{ o.telefon }}</td>
+            <td class="text-right">{{ o.foiz|floatformat:"-2" }}%</td>
+            <td class="text-right text-nowrap">{{ o.balans_summa|default_if_none:0|som }}</td>
+            <td class="text-right"><a href="{% url 'billing:payout' o.pk %}" class="btn btn-sm btn-outline-primary">Maosh</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">O'qituvchilar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="mt-3">{% include "partials/pagination.html" %}</div>
+{% endblock %}

@@ -1,0 +1,228 @@
+
+
+
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guruhni Yaratish</title>
+
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Source Sans Pro', sans-serif;
+<!--      display: flex;-->
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 1200px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      background-color: #ffffff;
+      padding: 40px;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .card:hover {
+      transform: scale(1.03);
+    }
+    .marg{
+        margin-top:37px;
+    }
+    .card-header {
+      background: #343a40;
+      color: white;
+      text-align: center;
+      font-size: 1.8em;
+      padding: 20px;
+      border-radius: 15px 15px 0 0;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-control {
+      border-radius: 12px;
+      box-shadow: none;
+      border: 1px solid #ced4da;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: #6e7fdb;
+      box-shadow: 0 0 5px rgba(110, 127, 219, 0.8);
+    }
+
+    .btn2 {
+      border-radius: 12px;
+      font-size: 16px;
+      padding: 12px 25px;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .btn-success {
+      background: linear-gradient(90deg, #35fa61, #137a09);
+      border: none;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(90deg, #137a09, #35fa61);
+    }
+
+    .btn-danger {
+      background: linear-gradient(90deg, #dc3545a1, #a71d2a);
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(90deg, #a71d2a, #dc3545a1);
+    }
+
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-container button,
+    .btn-container a {
+      width: 100%;
+    }
+
+    @media (min-width: 576px) {
+      .btn-container button,
+      .btn-container a {
+        width: 48%;
+      }
+    }
+
+    .dropdown-checkbox {
+        position: relative;
+        display: inline-block;
+    }
+
+    .dropdown-menu {
+        display: none;
+        position: absolute;
+        background-color: #ffffff;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 10px;
+        width: 100%;
+    }
+
+    .dropdown-checkbox .btn {
+        cursor: pointer;
+    }
+
+    .dropdown-menu.show {
+        display: block;
+    }
+    .table {
+        width: 100%;
+        white-space: nowrap; /* Matnni o'ralishini oldini oladi */
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title mb-0">Guruhni Yaratish</h5>
+  </div>
+
+  <div class="card-body">
+    <form method="post" id="edit-client-form">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-3  col-sm-6 form-group">
+          <label for="guruh-name">Nomi:</label>
+          <input type="text" name="nomi"  id="guruh-name" class="form-control" placeholder="Guruh nomi..." required>
+        </div>
+        <div class="col-md-3 col-sm-6 form-group">
+          <label>Daraja:</label>
+            <select name="daraja" class="form-control" id="">
+              <option value="Kichik">Kichik</option>
+              <option value="Katta">Katta</option>
+              <option value="O'rta">O'rta</option>
+            </select>
+        </div>
+        <div class="col-md-3 col-sm-6 form-group">
+          <label for="guruh-prise">Narxi:</label>
+          <input type="number" name="narx" value="{{ guruh.narx }}" id="guruh-prise" class="form-control" placeholder="Narxi..." pattern="[0-9]{9}" required>
+        </div>
+        <div class="col-md-3 col-sm-6 form-group">
+          <div class="d-flex justify-content-between align-items-center marg">
+              <label for="guruh-aktiv">Kutish:</label>
+              <input type="checkbox" name="kut" id="guruh-aktiv">
+          </div>
+        </div>
+      </div>
+        <hr>
+      <div class="btn-container">
+        <button type="submit" class="btn2 btn btn-success">Yaratish</button>
+        <a href="/guruh/" class="btn2 btn btn-danger">Yopish</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $(".dropdown-checkbox .btn").click(function() {
+        $(this).next(".dropdown-menu").toggleClass("show");
+    });
+
+    // Close the dropdown if clicked outside
+    $(document).on("click", function(e) {
+        if (!$(e.target).closest(".dropdown-checkbox").length) {
+            $(".dropdown-menu").removeClass("show");
+        }
+    });
+});
+</script>
+<script>
+        // Qidiruv funksiyasi
+        document.getElementById("searchInput").addEventListener("keyup", function() {
+            let searchText = this.value.toLowerCase();
+            let rows = document.querySelectorAll("#oquvchilarTable tr");
+
+            rows.forEach(row => {
+                let text = row.innerText.toLowerCase();
+                row.style.display = text.includes(searchText) ? "" : "none";
+            });
+        });
+    </script>
+</body>
+</html>
+
+{% endblock %}

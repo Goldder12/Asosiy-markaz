@@ -1,0 +1,82 @@
+    {% extends 'base.html' %}
+    {%block content%}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <h2>Oylik Tushum</h2>
+    <canvas id="oylikChart" style="max-width: 1000px; max-height: 500px;"></canvas>
+
+    <h2>Fanlar bo‘yicha tushum</h2>
+    <canvas id="fanChart" style="max-width: 1000px; max-height: 500px;" ></canvas>
+
+    <h2>O‘qituvchilar bo‘yicha tushum</h2>
+    <canvas id="oqituvchiChart" style="max-width: 1000px; max-height: 500px;"></canvas>
+
+    <h2>Guruh bo‘yicha tushum</h2>
+    <canvas id="guruhChart" style="max-width: 1000px; max-height: 500px;"></canvas>
+
+
+    <script>
+        fetch('/tolov-chart-data/')
+        .then(response => response.json())
+        .then(data => {
+            // 1. Oylik tushum (Bar Chart)
+            new Chart(document.getElementById('oylikChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.oylik_labels,
+                    datasets: [{
+                        label: "Jami tushum (so‘m)",
+                        data: data.oylik_data,
+                        backgroundColor:['red', 'blue', 'green', 'yellow', 'purple'],
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+
+            // 2. Fanlar bo‘yicha tushum (Pie Chart)
+            new Chart(document.getElementById('fanChart'), {
+                type: 'pie',
+                data: {
+                    labels: data.fan_labels,
+                    datasets: [{
+                        data: data.fan_data,
+                        backgroundColor: ['red', 'blue', 'green', 'yellow', 'purple']
+                    }]
+                },
+                options: { responsive: true }
+            });
+
+            // 3. O‘qituvchilar bo‘yicha tushum (Horizontal Bar Chart)
+            new Chart(document.getElementById('oqituvchiChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.oqituvchi_labels,
+                    datasets: [{
+                        label: "O‘qituvchilar bo‘yicha tushum",
+                        data: data.oqituvchi_data,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)'
+                    }]
+                },
+                options: { responsive: true, indexAxis: 'y' }
+            });
+
+            // 4. Guruh bo‘yicha tushum (Stacked Bar Chart)
+            new Chart(document.getElementById('guruhChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.guruh_labels,
+                    datasets: [{
+                        label: "Guruh bo‘yicha tushum",
+                        data: data.guruh_data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)'
+                    }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+
+
+        });
+    </script>
+    {%endblock content%}
+

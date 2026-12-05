@@ -1,0 +1,59 @@
+{% load ui billing_tags exchange_tags %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'core:home' %}"><i class="fas fa-graduation-cap mr-2"></i>Asosiy markaz</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNavbar"
+            aria-controls="mainNavbar" aria-expanded="false" aria-label="Menyuni ochish">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item {% nav_active 'core' %}">
+          <a class="nav-link" href="{% url 'core:home' %}">Bosh sahifa</a>
+        </li>
+        <li class="nav-item {% nav_active 'students' %}">
+          <a class="nav-link" href="{% url 'students:list' %}">O'quvchilar</a>
+        </li>
+        <li class="nav-item {% nav_active 'teachers' %}">
+          <a class="nav-link" href="{% url 'teachers:list' %}">O'qituvchilar</a>
+        </li>
+        <li class="nav-item dropdown {% nav_active 'courses' %}">
+          <a class="nav-link dropdown-toggle" href="#" id="coursesMenu" role="button"
+             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Kurslar</a>
+          <div class="dropdown-menu" aria-labelledby="coursesMenu">
+            <a class="dropdown-item" href="{% url 'courses:guruh_list' %}">Guruhlar</a>
+            <a class="dropdown-item" href="{% url 'courses:fan_list' %}">Fanlar</a>
+          </div>
+        </li>
+        {% if user|can_view_billing %}
+        <li class="nav-item dropdown {% nav_active 'billing' %}">
+          <a class="nav-link dropdown-toggle" href="#" id="billingMenu" role="button"
+             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Moliya</a>
+          <div class="dropdown-menu" aria-labelledby="billingMenu">
+            <a class="dropdown-item" href="{% url 'billing:list' %}">To'lovlar</a>
+            <a class="dropdown-item" href="{% url 'billing:qarzdorlik' %}">Qarzdorlik</a>
+            <a class="dropdown-item" href="{% url 'billing:maosh_list' %}">O'qituvchilar maoshi</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{% url 'reports:dashboard' %}">Hisobotlar</a>
+          </div>
+        </li>
+        {% endif %}
+        {% if user|can_use_exchange %}
+        <li class="nav-item {% nav_active 'exchange' %}">
+          <a class="nav-link" href="{% url 'exchange:index' %}">Import / Eksport</a>
+        </li>
+        {% endif %}
+      </ul>
+      <span class="navbar-text mr-3">
+        <i class="fas fa-user mr-1"></i>{{ user.get_username }}
+        <span class="badge badge-light ml-1">{{ user|rol_nomi }}</span>
+      </span>
+      <form method="post" action="{% url 'accounts:logout' %}" class="form-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-light btn-sm">
+          <i class="fas fa-sign-out-alt mr-1"></i>Chiqish
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>

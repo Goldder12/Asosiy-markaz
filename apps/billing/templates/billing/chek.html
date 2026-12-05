@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}To'lov cheki — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="no-print text-center mb-3">
+  <a href="{% url 'billing:list' %}" class="btn btn-outline-secondary btn-sm">Ro'yxatga qaytish</a>
+  <button type="button" class="btn btn-primary btn-sm" data-ui="print"><i class="fas fa-print mr-1"></i>Chop etish</button>
+</div>
+<div class="chek">
+  <h1 class="h5 text-center mb-0">{{ markaz.nomi }}</h1>
+  <div class="text-center small text-muted mb-3">TO'LOV CHEKI № {{ tolov.pk }}</div>
+  {% if tolov.is_cancelled %}
+    <div class="bekor">BEKOR QILINGAN<br><small>{{ tolov.bekor_qilingan|date:"d.m.Y H:i" }}</small></div>
+  {% endif %}
+  <div class="row-line"><span>O'quvchi</span><span>{{ tolov.yozilish.oquvchi.full_name }}</span></div>
+  <div class="row-line"><span>Guruh</span><span>{{ tolov.yozilish.guruh.nomi }}</span></div>
+  <div class="row-line"><span>Fan</span><span>{{ tolov.yozilish.guruh.fan.nomi }}</span></div>
+  <div class="row-line"><span>Qaysi oy</span><span>{{ tolov.davr.month|oy_nomi }} {{ tolov.davr.year }}</span></div>
+  <div class="row-line"><span>Summa</span><strong>{{ tolov.summa|som }}</strong></div>
+  <div class="row-line"><span>Sana</span><span>{{ tolov.tolangan_vaqt|date:"d.m.Y H:i" }}</span></div>
+  <div class="row-line"><span>Qabul qildi</span><span>{{ tolov.qabul_qilgan.get_username }}</span></div>
+  {% if tolov.izoh %}<div class="row-line"><span>Izoh</span><span>{{ tolov.izoh }}</span></div>{% endif %}
+  {% if markaz.manzil or markaz.telefon %}
+    <hr>
+    {% if markaz.manzil %}<div class="row-line"><span>Manzil</span><span>{{ markaz.manzil }}</span></div>{% endif %}
+    {% if markaz.telefon %}<div class="row-line"><span>Tel</span><span>{{ markaz.telefon }}</span></div>{% endif %}
+  {% endif %}
+  <div class="text-center small text-muted mt-3">Rahmat!</div>
+</div>
+{% endblock %}

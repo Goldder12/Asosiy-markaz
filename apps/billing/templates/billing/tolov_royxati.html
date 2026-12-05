@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}To'lovlar — Asosiy markaz{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-2 mb-md-0">To'lovlar <small class="text-muted">({{ page_obj.paginator.count }})</small></h1>
+  <div>
+    <a href="{% url 'billing:qarzdorlik' %}" class="btn btn-outline-danger"><i class="fas fa-exclamation-circle mr-1"></i>Qarzdorlik</a>
+    <a href="{% url 'courses:guruh_list' %}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i>Yangi to'lov</a>
+  </div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="form-row align-items-end">
+    <div class="form-group col-md-3">
+      <label for="q" class="small text-muted mb-1">O'quvchi (ism, familiya, telefon)</label>
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control">
+    </div>
+    <div class="form-group col-md-3">
+      <label for="{{ filter_form.guruh.id_for_label }}" class="small text-muted mb-1">Guruh</label>
+      {{ filter_form.guruh }}
+    </div>
+    <div class="form-group col-md-2">
+      <label for="{{ filter_form.davr.id_for_label }}" class="small text-muted mb-1">Qaysi oy uchun</label>
+      {{ filter_form.davr }}
+    </div>
+    <div class="form-group col-md-2">
+      <label for="{{ filter_form.dan.id_for_label }}" class="small text-muted mb-1">Sanadan</label>
+      {{ filter_form.dan }}
+    </div>
+    <div class="form-group col-md-2">
+      <label for="{{ filter_form.gacha.id_for_label }}" class="small text-muted mb-1">Sanagacha (kiritiladi)</label>
+      {{ filter_form.gacha }}
+    </div>
+  </div>
+  <div class="form-row align-items-end">
+    <div class="form-group col-md-3 mb-md-0">
+      <label for="{{ filter_form.holat.id_for_label }}" class="small text-muted mb-1">Holat</label>
+      {{ filter_form.holat }}
+    </div>
+    <div class="form-group col-md-2 mb-md-0">
+      <label for="limit" class="small text-muted mb-1">Qatorlar</label>
+      <select id="limit" name="limit" class="form-control">
+        {% for value in limit_choices %}
+          <option value="{{ value }}" {% if value == limit %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 ml-md-auto">
+      <button type="submit" class="btn btn-outline-primary btn-block"><i class="fas fa-search mr-1"></i>Qidirish</button>
+    </div>
+  </div>
+</form>
+
+<div class="alert alert-light border">
+  Amaldagi to'lovlar: <strong>{{ jami.soni }}</strong> ta, jami <strong>{{ jami.jami|som }}</strong>
+  <span class="text-muted">(bekor qilinganlar hisobga olinmaydi)</span>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="thead-light">
+        <tr>
+          <th>Sana</th>
+          <th>O'quvchi</th>
+          <th>Guruh</th>
+          <th>Oy</th>
+          <th class="text-right">Summa</th>
+          <th>Qabul qilgan</th>
+          <th>Holat</th>
+          <th class="text-right">Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tolovlar %}
+          <tr {% if t.is_cancelled %}class="text-muted"{% endif %}>
+            <td class="text-nowrap">{{ t.tolangan_vaqt|date:"d.m.Y H:i" }}</td>
+            <td>{{ t.yozilish.oquvchi.full_name }}</td>
+            <td>{{ t.yozilish.guruh.nomi }}</td>
+            <td>{{ t.davr.month|oy_nomi }} {{ t.davr.year }}</td>
+            <td class="text-right text-nowrap">{{ t.summa|som }}</td>
+            <td>{{ t.qabul_qilgan.get_username }}</td>
+            <td>
+              {% if t.is_cancelled %}
+                <span class="badge badge-secondary" title="{{ t.bekor_sababi }}">Bekor qilingan</span>
+              {% else %}
+                <span class="badge badge-success">Amalda</span>
+              {% endif %}
+            </td>
+            <td class="text-right text-nowrap">
+              <a href="{% url 'billing:chek' t.uuid %}" class="btn btn-sm btn-outline-secondary" title="Chek"><i class="fas fa-receipt"></i></a>
+              {% if can_cancel and not t.is_cancelled %}
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Bekor qilish"
+                        data-toggle="modal" data-target="#bekorModal"
+                        data-action="{% url 'billing:bekor' t.pk %}"
+                        data-text="{{ t.yozilish.oquvchi.full_name }} — {{ t.davr.month|oy_nomi }} {{ t.davr.year }}, {{ t.summa|som }}">
+                  <i class="fas fa-ban"></i>
+                </button>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">To'lovlar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="mt-3">{% include "partials/pagination.html" %}</div>
+{% if can_cancel %}{% include "billing/_bekor_modal.html" %}{% endif %}
+{% endblock %}

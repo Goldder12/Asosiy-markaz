@@ -1,0 +1,128 @@
+{%load humanize%}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guruh Tahrirlash</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f9f9f9;
+            margin: 0;
+        }
+        .card {
+            width: 100%;
+            max-width: 700px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+            padding: 20px;
+        }
+        .card-header {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            font-size: 1.5em;
+            padding: 10px;
+            border-radius: 10px 10px 0 0;
+        }
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn-success, .btn-danger {
+            width: 48%;
+        }
+
+            .btn2 {
+      border-radius: 12px;
+      font-size: 16px;
+      padding: 8px 23px;
+      transition: all 0.3s ease;
+      width: 45%;
+    }
+
+    .btn-success {
+      background: linear-gradient(90deg, #35fa61, #137a09);
+      border: none;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(90deg, #137a09, #35fa61);
+    }
+
+    .btn-danger {
+      background: linear-gradient(90deg, #dc3545a1, #a71d2a);
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(90deg, #a71d2a, #dc3545a1);
+    }
+
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Guruhni Tahrirlash</h5>
+        </div>
+        <div class="card-body">
+            <form id="guruhForm" method="POST"> {% csrf_token %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="darajasi" class="form-label">Guruh Darajasi</label>
+                        <select id="darajasi" name="darajasi" class="form-control">
+                            <option value="katta" {% if guruh.daraja == "Katta" %} selected {% endif %}>Katta</option>
+                            <option value="orta" {% if guruh.daraja == "O'rta" %} selected {% endif %}>O'rta</option>
+                            <option value="kichik" {% if guruh.daraja == "Kichik" %} selected {% endif %}>Kichik</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="nomi" class="form-label">Guruh Nomi</label>
+                        <input type="text" id="nomi" name="nomi" class="form-control" required value="{{guruh.nomi}}">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="oqituvchi" class="form-label">Guruhning O'qituvchisi</label>
+                        <select name="oqituvchi" id="oqituvchi" class="form-control">
+                            {% for s in oqituvchi %}
+                                <option value="{{s.id}}" {% if s == guruh.oqituvchi %} selected {% endif %}>{{s.ism}} {{s.familiya}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="narx" class="form-label">Guruh narxi</label>
+                        <input type="text" id="narx" name="narx" class="form-control" required value="{{guruh.narx}}">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="kutish" class="form-label">Kutish rejimi</label>
+                        <div class="form-check mt-2">
+                            <input type="checkbox" class="form-check-input" id="kutish" name="kutish"
+                                {% if guruh.kutish %} checked {% endif %}>
+                            <label class="form-check-label" for="kutish">Aktiv</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn btn2 btn-success">Tahrirlash</button>
+                    <a href="/guruh/" class="btn btn2 btn-danger">Bekor qilish</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+

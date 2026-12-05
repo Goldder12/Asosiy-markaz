@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ruxsat yo'q — 403{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-3 text-warning">403</h1>
+  <p class="lead">Bu sahifaga kirish uchun sizda ruxsat yo'q.</p>
+  <p class="text-muted">Agar bu xato deb o'ylasangiz, administratorga murojaat qiling.</p>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">Bosh sahifaga qaytish</a>
+</div>
+{% endblock %}

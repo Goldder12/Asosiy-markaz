@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O'quvchi qo'shish</title>
+
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Source Sans Pro', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 700px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      background-color: #ffffff;
+      padding: 40px;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .card:hover {
+      transform: scale(1.03);
+    }
+
+    .card-header {
+      background: #343a40;
+      color: white;
+      text-align: center;
+      font-size: 1.8em;
+      padding: 20px;
+      border-radius: 15px 15px 0 0;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-control {
+      border-radius: 12px;
+      box-shadow: none;
+      border: 1px solid #ced4da;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: #6e7fdb;
+      box-shadow: 0 0 5px rgba(110, 127, 219, 0.8);
+    }
+
+    .btn {
+      border-radius: 12px;
+      font-size: 16px;
+      padding: 12px 25px;
+      transition: all 0.3s ease;
+      width: 48%;
+    }
+
+    .btn-success {
+      background: linear-gradient(90deg, #35fa61, #137a09);
+      border: none;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(90deg, #137a09, #35fa61);
+    }
+
+    .btn-danger {
+      background: linear-gradient(90deg, #dc3545a1, #a71d2a);
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(90deg, #a71d2a, #dc3545a1);
+    }
+
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-container button,
+    .btn-container a {
+      width: 100%;
+    }
+
+    @media (min-width: 576px) {
+      .btn-container button,
+      .btn-container a {
+        width: 48%;
+      }
+    }
+
+<!--    /* Dark mode styles */-->
+<!--    body.dark-mode {-->
+<!--      background-color: #343a40;-->
+<!--      color: white;-->
+<!--    }-->
+
+<!--    body.dark-mode .card {-->
+<!--      background-color: #495057;-->
+<!--    }-->
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title mb-0">O'quvchini Qo'shish</h5>
+  </div>
+
+  <div class="card-body">
+    <form method="post" id="edit-client-form">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label for="pupil-name">Ism:</label>
+          <input type="text" name="nom" id="pupil-name" class="form-control" placeholder="Ismi...">
+        </div>
+        <div class="col-md-6 form-group">
+          <label for="pupil-phone">Familya:</label>
+          <input type="text" name="phone" id="pupil-phone" class="form-control" placeholder="Familya...">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label for="pupil-debt">Manzili:</label>
+          <input type="text" name="manzil"  id="pupil-debt" class="form-control" placeholder="Manzili...">
+        </div>
+        <div class="col-md-6 form-group">
+          <label for="pupil-paid">Maktab:</label>
+          <input type="text" name="yoshi"  id="pupil-paid" class="form-control" placeholder="Maktabi...">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label for="pupil-debt1">Ota-Onasini ismi:</label>
+          <input type="text" name="uy"  id="pupil-debt1" class="form-control" placeholder="Ota-Onasini ismi...">
+        </div>
+        <div class="col-md-6 form-group">
+          <label for="pupil-paid1">Ota-Onasini raqami:</label>
+          <input type="number" name="tel-uy"  id="pupil-paid1" class="form-control" placeholder="Ota-Onasini raqami...">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label for="pupil-paid2">O'zini raqami:</label>
+          <input type="number" name="tel"  id="pupil-paid2" class="form-control" placeholder="O'zini raqami...">
+        </div>
+        <div class="col-md-6 form-group">
+          <label for="pupil-debt2">Oylik to'lovi:</label>
+          <input type="number" name="oylik"  id="pupil-debt2" class="form-control" placeholder="Oylik to'lovi...">
+        </div>
+      </div>
+
+      <div class="btn-container">
+        <button type="submit" class="btn btn-success">Qo'shish</button>
+        <a href="/oquvchilar/" class="btn btn-danger">Yopish</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- REQUIRED SCRIPTS -->
+<script src="{% static 'plugins/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'dist/js/adminlte.js' %}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const body = document.body;
+
+    // Yangi dark-mode holatini tekshirish
+    if (localStorage.getItem('theme') === 'dark') {
+        body.classList.add("dark-mode");
+        themeIcon.classList.remove("fa-moon");
+        themeIcon.classList.add("fa-sun");
+    }
+
+    themeToggle.addEventListener("click", function() {
+        body.classList.toggle("dark-mode");
+
+        if (body.classList.contains("dark-mode")) {
+            themeIcon.classList.remove("fa-moon");
+            themeIcon.classList.add("fa-sun");
+            // localStorage da dark theme ni saqlash
+            localStorage.setItem('theme', 'dark');
+        } else {
+            themeIcon.classList.remove("fa-sun");
+            themeIcon.classList.add("fa-moon");
+            // localStorage da light theme ni saqlash
+            localStorage.setItem('theme', 'light');
+        }
+    });
+});
+</script>
+
+</body>
