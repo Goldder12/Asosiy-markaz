@@ -6,11 +6,25 @@ from apps.core.validators import normalize_phone, validate_percent, validate_pho
 
 class PhoneTests(SimpleTestCase):
     def test_normallashtirish(self):
-        for raw in ("+998901234567", "998901234567", "901234567", "+998 90 123-45-67", "(90) 123 45 67"):
+        for raw in (
+            "+998901234567",
+            "998901234567",
+            "901234567",
+            "+998 90 123-45-67",
+            "(90) 123 45 67",
+        ):
             self.assertEqual(normalize_phone(raw), "+998901234567", raw)
 
     def test_yaroqsiz(self):
-        for raw in ("", "   ", "12345", "+99890123456", "+9989012345678", "abc901234567", "+1 202 555 0143"):
+        for raw in (
+            "",
+            "   ",
+            "12345",
+            "+99890123456",
+            "+9989012345678",
+            "abc901234567",
+            "+1 202 555 0143",
+        ):
             self.assertIsNone(normalize_phone(raw), raw)
 
     def test_validate_phone(self):

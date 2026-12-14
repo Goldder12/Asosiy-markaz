@@ -7,8 +7,8 @@ from pathlib import Path
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
-from openpyxl import load_workbook
 from django.urls import get_resolver, reverse
+from openpyxl import load_workbook
 
 from apps.core.permissions import Role
 from apps.core.testing import make_user

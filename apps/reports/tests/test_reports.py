@@ -69,8 +69,10 @@ class SelectorTests(ReportBase):
         self.pay(self.b, DEC, 250000)
         self.pay(self.c, DEC, 200000)
         guruhlar = RevenueSelector().by_group(DEC, DEC)
-        self.assertEqual([(g.guruh, g.jami, g.soni) for g in guruhlar],
-                         [("Mat-1", Decimal(550000), 2), ("Fiz-1", Decimal(200000), 1)])
+        self.assertEqual(
+            [(g.guruh, g.jami, g.soni) for g in guruhlar],
+            [("Mat-1", Decimal(550000), 2), ("Fiz-1", Decimal(200000), 1)],
+        )
         fanlar = RevenueSelector().by_subject(DEC, DEC)
         self.assertEqual([f.fan for f in fanlar], ["Matematika", "Fizika"])
 
@@ -90,8 +92,10 @@ class SelectorTests(ReportBase):
         self.pay(self.b, DEC, 150000)  # qisman
         rows = {r.guruh: r for r in GroupFillSelector().rows(DEC)}
         mat = rows["Mat-1"]
-        self.assertEqual((mat.oquvchilar, mat.tolagan, mat.kutilgan, mat.tolangan, mat.foiz),
-                         (2, 1, Decimal(600000), Decimal(450000), 75))
+        self.assertEqual(
+            (mat.oquvchilar, mat.tolagan, mat.kutilgan, mat.tolangan, mat.foiz),
+            (2, 1, Decimal(600000), Decimal(450000), 75),
+        )
         self.assertEqual((rows["Fiz-1"].oquvchilar, rows["Fiz-1"].foiz), (1, 0))
 
     def test_default_oraliq_12_oy(self):

@@ -285,7 +285,9 @@ def _read_tables(connection: sqlite3.Connection) -> LegacyData:
         for r in _rows(connection, "appone_oqituvchi")
     ]
     data.guruhlar = [
-        LegacyGuruh(r["id"], r["nomi"] or "", r["daraja"] or "", _decimal(r["narx"]), bool(r["kutish"]))
+        LegacyGuruh(
+            r["id"], r["nomi"] or "", r["daraja"] or "", _decimal(r["narx"]), bool(r["kutish"])
+        )
         for r in _rows(connection, "apptwo_guruh")
     ]
     tolov_columns = {c["name"] for c in connection.execute("PRAGMA table_info(apptwo_tolov)")}
@@ -303,7 +305,9 @@ def _read_tables(connection: sqlite3.Connection) -> LegacyData:
             )
         )
     data.chiqimlar = [
-        LegacyChiqim(r["id"], r["oqituvchi_id"], _decimal(r["summa"]), r["oy"] or "", _parse_date(r["sana"]))
+        LegacyChiqim(
+            r["id"], r["oqituvchi_id"], _decimal(r["summa"]), r["oy"] or "", _parse_date(r["sana"])
+        )
         for r in _rows(connection, "appone_chiqimlar")
     ]
     data.fan_guruh = [
@@ -593,7 +597,9 @@ class _Builder:
         )
         return text[:20]
 
-    def _davr_from_oy(self, oy, vaqt: date, *, kalit: str, obyekt: str, object_id: int) -> date | None:
+    def _davr_from_oy(
+        self, oy, vaqt: date, *, kalit: str, obyekt: str, object_id: int
+    ) -> date | None:
         override = self.res.value(kalit, object_id)
         if override is not None:
             davr = parse_davr(override)
@@ -710,12 +716,22 @@ class _Builder:
             if daraja is None or fan_id is None or oqituvchi_id is None:
                 continue
             self.plan.guruhlar.append(
-                PGuruh(guruh.id, guruh.nomi.strip(), fan_id, oqituvchi_id, daraja, guruh.narx, guruh.kutish)
+                PGuruh(
+                    guruh.id,
+                    guruh.nomi.strip(),
+                    fan_id,
+                    oqituvchi_id,
+                    daraja,
+                    guruh.narx,
+                    guruh.kutish,
+                )
             )
 
     def _daraja(self, guruh: LegacyGuruh, obyekt: str) -> str | None:
         override = self.res.value("guruh_daraja", guruh.id)
-        daraja = DARAJA_MAP.get(_normalize_label(override if override is not None else guruh.daraja))
+        daraja = DARAJA_MAP.get(
+            _normalize_label(override if override is not None else guruh.daraja)
+        )
         if daraja is None:
             self.log.add(
                 "guruh_daraja",
@@ -765,9 +781,7 @@ class _Builder:
         )
         return None
 
-    def _guruh_oqituvchisi(
-        self, guruh: LegacyGuruh, fan_id: int | None, obyekt: str
-    ) -> int | None:
+    def _guruh_oqituvchisi(self, guruh: LegacyGuruh, fan_id: int | None, obyekt: str) -> int | None:
         override = self.res.value("guruh_oqituvchi", guruh.id)
         known = {o.id for o in self.plan.oqituvchilar}
         if override is not None:
@@ -843,7 +857,9 @@ class _Builder:
             )  # fmt: skip
             return None
         local_date = t.sana.astimezone(TZ).date()
-        davr = self._davr_from_oy(t.oy, local_date, kalit="tolov_davr", obyekt=obyekt, object_id=t.id)
+        davr = self._davr_from_oy(
+            t.oy, local_date, kalit="tolov_davr", obyekt=obyekt, object_id=t.id
+        )
         if davr is None:
             return None
         bekor = t.id in bekor_ids
@@ -891,7 +907,11 @@ class _Builder:
         current_pairs = set(self.data.guruh_oquvchi)
         for pair in list(by_pair):
             oquvchi_id, guruh_id = pair
-            if pair not in members and oquvchi_id in self.oquvchi_ids and guruh_id in self.guruh_by_id:
+            if (
+                pair not in members
+                and oquvchi_id in self.oquvchi_ids
+                and guruh_id in self.guruh_by_id
+            ):
                 members.setdefault(pair, None)
                 self.log.add(
                     "yozilishsiz_tolov",
@@ -902,13 +922,19 @@ class _Builder:
         for oquvchi_id, guruh_id in members:
             if guruh_id not in planned_guruhlar:
                 continue
-            dates = sorted(t.sana.astimezone(TZ).date() for t in by_pair.get((oquvchi_id, guruh_id), []))
+            dates = sorted(
+                t.sana.astimezone(TZ).date() for t in by_pair.get((oquvchi_id, guruh_id), [])
+            )
             currently_member = (guruh_id, oquvchi_id) in current_pairs
             boshlangan = dates[0] if dates else self.opt.today
             tugagan = None if currently_member else dates[-1]
             self.plan.yozilishlar.append(
                 PYozilish(
-                    oquvchi_id, guruh_id, boshlangan, tugagan, "faol" if currently_member else "tugagan"
+                    oquvchi_id,
+                    guruh_id,
+                    boshlangan,
+                    tugagan,
+                    "faol" if currently_member else "tugagan",
                 )
             )
 
@@ -949,7 +975,9 @@ class _Builder:
         for c in sorted(self.data.chiqimlar, key=lambda x: x.id):
             obyekt = f"chiqim#{c.id}"
             if c.oqituvchi_id not in self.oqituvchi_ids:
-                self.log.add("chiqim_oqituvchi", obyekt, "Chiqimdagi o'qituvchi mavjud emas.", blocking=True)
+                self.log.add(
+                    "chiqim_oqituvchi", obyekt, "Chiqimdagi o'qituvchi mavjud emas.", blocking=True
+                )
                 continue
             if c.summa <= 0:
                 self.log.add(
@@ -957,7 +985,9 @@ class _Builder:
                     blocking=True,
                 )  # fmt: skip
                 continue
-            davr = self._davr_from_oy(c.oy, c.sana, kalit="chiqim_davr", obyekt=obyekt, object_id=c.id)
+            davr = self._davr_from_oy(
+                c.oy, c.sana, kalit="chiqim_davr", obyekt=obyekt, object_id=c.id
+            )
             if davr is None:
                 continue
             sana = datetime.combine(c.sana, time(12, 0), tzinfo=TZ).astimezone(UTC)
@@ -990,7 +1020,9 @@ class _Builder:
             )
         if not (self.opt.tuzatish_tasdiqlangan and self.plan.tuzatish_taklifi):
             return
-        izoh = f"Eski bazadagi balansga moslash (BIZ-04). Tasdiqladi: {self.opt.tuzatish_izoh}"[:255]
+        izoh = f"Eski bazadagi balansga moslash (BIZ-04). Tasdiqladi: {self.opt.tuzatish_izoh}"[
+            :255
+        ]
         first = self.opt.today.replace(day=1)
         for oqituvchi_id, farq in sorted(self.plan.tuzatish_taklifi.items()):
             self.plan.ledger.append(PLedger(oqituvchi_id, "tuzatish", farq, first, izoh))
@@ -1009,9 +1041,7 @@ class _Builder:
                 self.plan.chegirma_farqi.append(oquvchi.id)
 
 
-def build_plan(
-    data: LegacyData, rules: Rules, resolutions: Resolutions, options: Options
-) -> Plan:
+def build_plan(data: LegacyData, rules: Rules, resolutions: Resolutions, options: Options) -> Plan:
     return _Builder(data, rules, resolutions, options).build()
 
 
@@ -1098,14 +1128,29 @@ def build_checks(
         eski, yangi = getattr(legacy, nomi), getattr(new, nomi)
         checks.append(Check(label, eski, yangi, eski == yangi))
     checks.append(
-        Check("To'lovlar jami (so'm)", legacy.tolov_summa, new.tolov_summa, legacy.tolov_summa == new.tolov_summa)
+        Check(
+            "To'lovlar jami (so'm)",
+            legacy.tolov_summa,
+            new.tolov_summa,
+            legacy.tolov_summa == new.tolov_summa,
+        )
     )
     checks.append(
-        Check("Chiqimlar jami (so'm)", legacy.chiqim_summa, new.chiqim_summa, legacy.chiqim_summa == new.chiqim_summa)
+        Check(
+            "Chiqimlar jami (so'm)",
+            legacy.chiqim_summa,
+            new.chiqim_summa,
+            legacy.chiqim_summa == new.chiqim_summa,
+        )
     )
     tolangan = new.ledger_turi.get("tolangan", ZERO)
     checks.append(
-        Check("Ledger 'tolangan' = −chiqimlar", -legacy.chiqim_summa, tolangan, tolangan == -legacy.chiqim_summa)
+        Check(
+            "Ledger 'tolangan' = −chiqimlar",
+            -legacy.chiqim_summa,
+            tolangan,
+            tolangan == -legacy.chiqim_summa,
+        )
     )
     mismatched = {
         oid: (expected_balans.get(oid, ZERO), new.balans.get(oid, ZERO))
@@ -1132,7 +1177,9 @@ def build_checks(
     )  # fmt: skip
     for nomi, kutilgan in HUJJATDAGI_SONLAR.items():
         actual = getattr(legacy, nomi)
-        checks.append(Check(f"Hujjatdagi son: {nomi}", kutilgan, actual, kutilgan == actual, majburiy=False))
+        checks.append(
+            Check(f"Hujjatdagi son: {nomi}", kutilgan, actual, kutilgan == actual, majburiy=False)
+        )
     return checks
 
 
@@ -1168,12 +1215,22 @@ def render_report(
     ]
     blocking = plan.issues.blocking
     if blocking:
-        lines.append(f"**To'xtatilgan:** {len(blocking)} turdagi noaniqlik hal qilinmagan (pastga qarang).")
+        lines.append(
+            f"**To'xtatilgan:** {len(blocking)} turdagi noaniqlik hal qilinmagan (pastga qarang)."
+        )
     elif any(c.failed for c in checks):
-        lines.append("**Solishtirish mos kelmadi** — yuklash mumkin emas (pastdagi jadvalga qarang).")
+        lines.append(
+            "**Solishtirish mos kelmadi** — yuklash mumkin emas (pastdagi jadvalga qarang)."
+        )
     else:
         lines.append("Noaniqlik yo'q, majburiy tekshiruvlar mos.")
-    lines += ["", "## Solishtirish (eski ↔ yangi)", "", "| Tekshiruv | Eski | Yangi | Natija |", "|---|---|---|---|"]
+    lines += [
+        "",
+        "## Solishtirish (eski ↔ yangi)",
+        "",
+        "| Tekshiruv | Eski | Yangi | Natija |",
+        "|---|---|---|---|",
+    ]
     for check in checks:
         mark = "✅" if check.ok else ("❌" if check.majburiy else "⚠️")
         lines.append(f"| {check.nomi} | {som(check.eski)} | {som(check.yangi)} | {mark} |")
@@ -1188,7 +1245,11 @@ def render_report(
         t = per[oqituvchi.id]
         proposal = plan.tuzatish_taklifi.get(oqituvchi.id, ZERO)
         hisob = t["hisoblangan"] + t["storno"] + t["tolangan"]
-        status = "yozildi" if plan.tuzatish_qollandi and proposal else ("TASDIQ KUTILMOQDA" if proposal else "—")
+        status = (
+            "yozildi"
+            if plan.tuzatish_qollandi and proposal
+            else ("TASDIQ KUTILMOQDA" if proposal else "—")
+        )
         lines.append(
             f"| #{oqituvchi.id} {oqituvchi.ism} | {som(oqituvchi.maosh)} | {som(t['hisoblangan'])} | "
             f"{som(t['storno'])} | {som(t['tolangan'])} | {som(hisob + t['tuzatish'])} | "
@@ -1304,7 +1365,10 @@ def apply_plan(plan: Plan, legacy: Totals, *, user, now: datetime) -> tuple[Tota
     with transaction.atomic():
         Fan.objects.bulk_create([Fan(pk=f.id, nomi=f.nomi) for f in plan.fanlar])
         Oqituvchi.objects.bulk_create(
-            [Oqituvchi(pk=o.id, ism=o.ism, telefon=o.telefon, foiz=o.foiz) for o in plan.oqituvchilar]
+            [
+                Oqituvchi(pk=o.id, ism=o.ism, telefon=o.telefon, foiz=o.foiz)
+                for o in plan.oqituvchilar
+            ]
         )
         Oquvchi.objects.bulk_create(
             [
@@ -1347,7 +1411,9 @@ def apply_plan(plan: Plan, legacy: Totals, *, user, now: datetime) -> tuple[Tota
                 izoh=t.izoh,
                 bekor_qilingan=now if t.bekor else None,
                 bekor_qilgan=user if t.bekor else None,
-                bekor_sababi="Ko'chirishda takroriy deb topildi (buxgalter qarori)" if t.bekor else "",
+                bekor_sababi="Ko'chirishda takroriy deb topildi (buxgalter qarori)"
+                if t.bekor
+                else "",
             )
         chiqim_pk: dict[int, Chiqim] = {}
         for c in plan.chiqimlar:
@@ -1411,7 +1477,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--qarorlar-shablon", type=Path, default=Path("tmp/migration/qarorlar.shablon.json")
     )
     parser.add_argument("--apply", action="store_true", help="yangi bazaga yuklash (BO'SH baza)")
-    parser.add_argument("--foydalanuvchi", help="to'lov/chiqim egasi (standart: birinchi superuser)")
+    parser.add_argument(
+        "--foydalanuvchi", help="to'lov/chiqim egasi (standart: birinchi superuser)"
+    )
     parser.add_argument("--zaxira-papka", type=Path, default=Path("backups/legacy"))
     parser.add_argument("--sana", help="ko'chirish sanasi YYYY-MM-DD (standart: bugun, Toshkent)")
     parser.add_argument(

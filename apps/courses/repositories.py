@@ -1,4 +1,5 @@
 """Kurslar uchun ORM so'rovlari (faqat shu yerda). Servislar `interfaces.py` ga tayanadi."""
+
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, QuerySet
 
@@ -127,9 +128,7 @@ class YozilishRepository:
         )
 
     def find_oquvchilar(self, ids) -> list[Oquvchi]:
-        return list(
-            Oquvchi.objects.filter(pk__in=list(ids)).order_by("familiya", "ism", "pk")
-        )
+        return list(Oquvchi.objects.filter(pk__in=list(ids)).order_by("familiya", "ism", "pk"))
 
     def add(self, **fields) -> Yozilish:
         """Poyga holatida (ikki kassir bir vaqtda) UNIQUE cheklov DomainError'ga aylanadi."""

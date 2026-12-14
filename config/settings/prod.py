@@ -1,4 +1,5 @@
 """Production sozlamalari (SEC-01, SEC-06, BUG-12, DB-05, OPS-07)."""
+
 import os
 
 from django.core.exceptions import ImproperlyConfigured

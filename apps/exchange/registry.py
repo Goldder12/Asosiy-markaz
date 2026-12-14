@@ -10,12 +10,9 @@ import importlib
 import pkgutil
 import threading
 from collections.abc import Iterator
-from typing import Generic, TypeVar
-
-T = TypeVar("T")
 
 
-class Registry(Generic[T]):
+class Registry[T]:
     def __init__(self, kind: str):
         self.kind = kind
         self._items: dict[str, type[T]] = {}

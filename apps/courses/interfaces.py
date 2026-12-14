@@ -3,6 +3,7 @@
 Haqiqiy amalga oshirish — `repositories.py`; testlarda DB'siz soxta (fake) klass beriladi.
 O'qish va yozish alohida: faqat o'qiydigan kod `*Reader` dan boshqasini bilmaydi.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol

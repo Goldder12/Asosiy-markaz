@@ -1,4 +1,5 @@
 """Formalar uchun umumiy mixin va maydonlar: Bootstrap sinflari, xato belgisi, oy (davr)."""
+
 import re
 from datetime import date
 

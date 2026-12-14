@@ -1,9 +1,112 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load ui billing_tags exchange_tags %}
 
 {% block title %}Bosh sahifa — Asosiy markaz{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-3">Xush kelibsiz, {{ user.get_username }}!</h1>
-<p class="text-muted">Sizning rolingiz: <strong>{{ user|rol_nomi }}</strong>.</p>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Xush kelibsiz, {{ user.get_username }}!</h1>
+    <div class="page-sub">Sizning rolingiz: <strong>{{ user|rol_nomi }}</strong>.</div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap align-items-center justify-content-between">
+    <div class="d-flex align-items-center mb-2 mb-md-0">
+      <span class="stat-icon mr-3"><i class="fas fa-graduation-cap"></i></span>
+      <div>
+        <div class="font-weight-bold">Asosiy markaz boshqaruv tizimi</div>
+        <div class="small text-muted">Tezkor bo'limlar — rolga ruxsat etilgan sahifalar</div>
+      </div>
+    </div>
+    {% if user|can_view_billing %}
+      <a href="{% url 'reports:dashboard' %}" class="btn btn-primary">
+        <i class="fas fa-chart-pie mr-1"></i>Hisobotlarni ko'rish
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Tezkor amallar</h2>
+<div class="row">
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'students:list' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon mr-3"><i class="fas fa-user-graduate"></i></span>
+        <div><div class="font-weight-bold">O'quvchilar</div><div class="small text-muted">Ro'yxat, qidiruv, arxiv</div></div>
+      </div>
+    </a>
+  </div>
+  {% if user|role_in:"admin,kassir" %}
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'students:create' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon is-green mr-3"><i class="fas fa-user-plus"></i></span>
+        <div><div class="font-weight-bold">Yangi o'quvchi</div><div class="small text-muted">Qo'shish</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'courses:guruh_list' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon mr-3"><i class="fas fa-users"></i></span>
+        <div><div class="font-weight-bold">Guruhlar</div><div class="small text-muted">Guruhlar va a'zolari</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'teachers:list' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon mr-3"><i class="fas fa-chalkboard-teacher"></i></span>
+        <div><div class="font-weight-bold">O'qituvchilar</div><div class="small text-muted">Ro'yxat va foiz</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'courses:fan_list' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon mr-3"><i class="fas fa-book-open"></i></span>
+        <div><div class="font-weight-bold">Fanlar</div><div class="small text-muted">Fanlar ro'yxati</div></div>
+      </div>
+    </a>
+  </div>
+  {% if user|can_view_billing %}
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'billing:list' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon is-green mr-3"><i class="fas fa-credit-card"></i></span>
+        <div><div class="font-weight-bold">To'lovlar</div><div class="small text-muted">To'lovlar tarixi va cheklar</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'billing:qarzdorlik' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon is-red mr-3"><i class="fas fa-exclamation-circle"></i></span>
+        <div><div class="font-weight-bold">Qarzdorlik</div><div class="small text-muted">Oy bo'yicha qarzdorlar</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'billing:maosh_list' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon is-amber mr-3"><i class="fas fa-money-check-alt"></i></span>
+        <div><div class="font-weight-bold">O'qituvchilar maoshi</div><div class="small text-muted">Balans va maosh to'lash</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if user|can_use_exchange %}
+  <div class="col-sm-6 col-lg-4 mb-3">
+    <a class="card h-100 text-reset text-decoration-none" href="{% url 'exchange:index' %}">
+      <div class="card-body d-flex align-items-center">
+        <span class="stat-icon mr-3"><i class="fas fa-exchange-alt"></i></span>
+        <div><div class="font-weight-bold">Import / Eksport</div><div class="small text-muted">Excel va CSV almashinuvi</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

@@ -1,4 +1,5 @@
 """Testlar uchun yordamchilar (test_*.py emas — avtomatik yig'ilmaydi)."""
+
 from decimal import Decimal
 
 from apps.courses.models import Fan, Guruh, Yozilish
@@ -11,9 +12,7 @@ def make_fan(nomi="Matematika"):
 
 
 def make_oqituvchi(ism="Dilshod", faol=True):
-    return Oqituvchi.objects.create(
-        ism=ism, telefon="+998901234567", foiz=Decimal("40"), faol=faol
-    )
+    return Oqituvchi.objects.create(ism=ism, telefon="+998901234567", foiz=Decimal("40"), faol=faol)
 
 
 def make_oquvchi(ism="Ali", familiya="Valiyev", holat=Oquvchi.Holat.FAOL):

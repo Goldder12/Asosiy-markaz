@@ -28,8 +28,8 @@ static/           app.css, app.js, vendor/ (faqat Bootstrap + ikonalar, lokal)
 | FE-01, FE-02 (poydevor) | Yagona `base.html`, bitta Bootstrap versiyasi, offline |
 
 ## Vazifalar (tartib bilan)
-- [ ] `git init`; birinchi commit tozalangan holda (`.gitignore` tayyor)
-- [ ] Virtual muhit: `python -m venv .venv`, `pip install -r requirements.txt` (Python 3.12 tavsiya)
+- [x] `git init`; birinchi commit tozalangan holda (`.gitignore` tayyor)
+- [x] Virtual muhit: `python -m venv .venv`, `pip install -r requirements.txt` (Python 3.12 tavsiya)
 - [x] `django-admin startproject config .`; `settings` ni `base/dev/prod` ga bo'lish; sirlar `.env` dan
 - [x] `apps/core`: `TimeStampedModel`, `Period` + `OY_NOMLARI`, `MoneyField` (Decimal 12,0), telefon va foiz validatorlari, `DomainError` istisnolari
 - [x] `apps/accounts`: `Profile.role`, `RolePermissionMixin`, login (`next` bilan), logout (POST), urinish cheklovi

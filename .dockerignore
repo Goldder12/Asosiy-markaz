@@ -9,7 +9,6 @@ backups/
 logs/
 tmp/
 staticfiles/
-legacy/
 docs/
 tests/
 .github/

@@ -1,51 +1,657 @@
-/* Asosiy markaz — umumiy uslublar (faqat kerakli qismi) */
+/* ==========================================================================
+   Asosiy markaz — yagona dizayn tizimi (Bootstrap 4 ustiga)
+   Sidebar: #0F1B3D · Active: #4356E0 · Page: #F5F7FC · Cards: #FFFFFF
+   ========================================================================== */
+
+:root {
+  --navy: #0F1B3D;
+  --navy-2: #17264F;
+  --navy-line: rgba(255, 255, 255, 0.08);
+  --sidebar-w: 256px;
+  --topbar-h: 68px;
+
+  --indigo: #4356E0;
+  --indigo-dark: #3546C2;
+  --indigo-soft: #EEF1FD;
+
+  --bg: #F5F7FC;
+  --surface: #FFFFFF;
+  --text: #1B2340;
+  --muted: #7A86A8;
+  --border: #E7ECF6;
+
+  --green: #16A34A;
+  --green-soft: #E7F7EE;
+  --red: #E5484D;
+  --red-soft: #FDECEC;
+  --amber: #D98A0B;
+  --amber-soft: #FFF4E0;
+  --gray-soft: #EEF1F7;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 24px rgba(15, 27, 61, 0.06);
+  --shadow-sm: 0 2px 10px rgba(15, 27, 61, 0.05);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+}
+
+/* ---------- Baza ---------------------------------------------------------- */
 body {
-  background-color: #f4f6f9;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  -webkit-font-smoothing: antialiased;
 }
 
-.navbar-brand i {
-  opacity: 0.9;
+a { color: var(--indigo); }
+a:hover { color: var(--indigo-dark); }
+hr { border-top-color: var(--border); }
+
+/* ---------- App qobig'i (sidebar + topbar + kontent) --------------------- */
+.app-shell { min-height: 100vh; }
+
+.app-main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.25s ease;
 }
 
-/* Kirish sahifasi */
+.app-content {
+  flex: 1 1 auto;
+  padding: 1.5rem 1.75rem 2rem;
+  min-width: 0;
+}
+
+.app-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 61, 0.45);
+  z-index: 1035;
+}
+
+/* ---------- Sidebar ------------------------------------------------------- */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--navy);
+  color: #C7D0EC;
+  display: flex;
+  flex-direction: column;
+  z-index: 1040;
+  overflow-y: auto;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--navy-line);
+}
+
+.sidebar-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+.sidebar-brand-link:hover { color: #fff; text-decoration: none; }
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--indigo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1rem;
+  flex: 0 0 38px;
+  box-shadow: 0 6px 14px rgba(67, 86, 224, 0.4);
+}
+
+.sidebar-nav { padding: 0.85rem 0.75rem 1.25rem; flex: 1 1 auto; }
+
+.sidebar-section {
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #6E7CA6;
+  padding: 0.95rem 0.75rem 0.4rem;
+  font-weight: 600;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.62rem 0.8rem;
+  margin-bottom: 0.15rem;
+  border-radius: var(--radius-sm);
+  color: #C7D0EC;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sidebar-link i {
+  width: 1.25rem;
+  text-align: center;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  flex: 0 0 1.25rem;
+}
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-decoration: none;
+}
+.sidebar-link.active {
+  background: var(--indigo);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(67, 86, 224, 0.35);
+}
+.sidebar-link.active i { opacity: 1; }
+
+.sidebar-foot {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--navy-line);
+  font-size: 0.75rem;
+  color: #6E7CA6;
+}
+
+/* ---------- Topbar -------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: var(--topbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.75rem;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+
+.topbar-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: 0 0 40px;
+}
+.topbar-toggle:hover { background: var(--gray-soft); }
+
+.topbar-right { display: flex; align-items: center; gap: 0.5rem; }
+
+/* Foydalanuvchi menyusi */
+.user-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 0.3rem 0.5rem 0.3rem 0.35rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.user-menu-btn:hover,
+.user-menu-btn:focus {
+  background: var(--bg);
+  border-color: var(--border);
+  outline: none;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex: 0 0 38px;
+}
+
+.user-meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.user-name { font-weight: 600; font-size: 0.875rem; color: var(--text); }
+.user-role { font-size: 0.75rem; color: var(--muted); }
+
+.user-dropdown {
+  min-width: 220px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0;
+  margin-top: 0.5rem;
+}
+.user-dropdown-head { padding: 0.9rem 1rem 0.4rem; }
+.user-dropdown-head .user-name { font-size: 0.95rem; }
+.user-dropdown .dropdown-divider { border-top-color: var(--border); margin: 0.35rem 0; }
+.user-dropdown form { padding: 0.35rem 0.75rem 0.75rem; }
+
+.badge-role {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ---------- Sahifa sarlavhasi va filtr paneli ----------------------------- */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.page-head h1,
+.page-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+.page-sub { color: var(--muted); font-size: 0.875rem; margin-top: 0.15rem; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.filter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.25rem;
+}
+.filter-card .form-group { margin-bottom: 0.5rem; }
+.filter-card label { color: var(--muted); font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; }
+
+/* ---------- Kartochkalar -------------------------------------------------- */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+}
+.card-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.925rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius) var(--radius) 0 0 !important;
+}
+.card-body { padding: 1.15rem; }
+
+/* Stat kartochkalar */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  height: 100%;
+}
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex: 0 0 44px;
+  background: var(--indigo-soft);
+  color: var(--indigo);
+}
+.stat-icon.is-green { background: var(--green-soft); color: var(--green); }
+.stat-icon.is-red { background: var(--red-soft); color: var(--red); }
+.stat-icon.is-amber { background: var(--amber-soft); color: var(--amber); }
+.stat-info { min-width: 0; }
+.stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; margin-bottom: 0.2rem; }
+.stat-value { font-size: 1.25rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+.stat-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+.text-debt { color: var(--red); }
+.text-paid { color: var(--green); }
+.text-pending { color: var(--amber); }
+
+/* ---------- Tugmalar ------------------------------------------------------ */
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.45rem 0.95rem;
+}
+.btn-sm { font-size: 0.8rem; padding: 0.3rem 0.65rem; border-radius: 8px; }
+.btn-lg { font-size: 1rem; padding: 0.65rem 1.25rem; }
+
+.btn-primary {
+  background-color: var(--indigo);
+  border-color: var(--indigo);
+  box-shadow: 0 6px 14px rgba(67, 86, 224, 0.25);
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--indigo-dark) !important;
+  border-color: var(--indigo-dark) !important;
+  box-shadow: 0 6px 14px rgba(67, 86, 224, 0.32);
+}
+.btn-primary:focus { box-shadow: 0 0 0 0.2rem rgba(67, 86, 224, 0.25); }
+
+.btn-outline-primary { color: var(--indigo); border-color: var(--indigo); }
+.btn-outline-primary:hover {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
+.btn-success { background-color: var(--green); border-color: var(--green); }
+.btn-success:hover { background-color: #128E40; border-color: #128E40; }
+.btn-outline-success { color: var(--green); border-color: var(--green); }
+.btn-outline-success:hover { background: var(--green); border-color: var(--green); color: #fff; }
+
+.btn-danger { background-color: var(--red); border-color: var(--red); }
+.btn-danger:hover { background-color: #CC3A3F; border-color: #CC3A3F; }
+.btn-outline-danger { color: var(--red); border-color: var(--red); }
+.btn-outline-danger:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+.btn-warning { background-color: var(--amber); border-color: var(--amber); color: #fff; }
+.btn-warning:hover { background-color: #BE770A; border-color: #BE770A; color: #fff; }
+.btn-outline-warning { color: var(--amber); border-color: var(--amber); }
+.btn-outline-warning:hover { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+.btn-outline-secondary { color: var(--muted); border-color: var(--border); background: var(--surface); }
+.btn-outline-secondary:hover {
+  background: var(--bg);
+  border-color: #CFD7E8;
+  color: var(--text);
+}
+.btn-secondary { background-color: #EDF0F7; border-color: #EDF0F7; color: var(--text); }
+.btn-secondary:hover { background-color: #E0E5F0; border-color: #E0E5F0; color: var(--text); }
+.btn-outline-light { border-color: rgba(255, 255, 255, 0.35); }
+
+.btn-block { border-radius: var(--radius-sm); }
+
+/* ---------- Formalar ------------------------------------------------------ */
+.form-control {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+}
+.form-control:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 0.2rem rgba(67, 86, 224, 0.14);
+  outline: none;
+}
+.form-control::placeholder { color: #A7B1CC; }
+.form-control-sm { min-height: 34px; font-size: 0.85rem; padding: 0.3rem 0.6rem; }
+.form-group > label,
+.form-group > label.small {
+  font-weight: 600;
+  color: #4A5676;
+  font-size: 0.83rem;
+  margin-bottom: 0.35rem;
+}
+.form-text { color: var(--muted); }
+.invalid-feedback { color: var(--red); font-size: 0.8rem; }
+.custom-control-input:checked ~ .custom-control-label::before {
+  background-color: var(--indigo);
+  border-color: var(--indigo);
+}
+
+/* ---------- Jadvallar ----------------------------------------------------- */
+.table-responsive { -webkit-overflow-scrolling: touch; }
+
+.table {
+  color: var(--text);
+  margin-bottom: 0;
+  font-size: 0.88rem;
+}
+.table th,
+.table td { vertical-align: middle; border-top-color: var(--border); padding: 0.7rem 0.85rem; }
+.table thead th,
+.table thead.thead-light th {
+  background: #F8FAFE;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  border-top: 0;
+  white-space: nowrap;
+}
+.table-hover tbody tr:hover { background-color: #F8FAFE; }
+.table-hover tbody tr:hover td { color: var(--text); }
+
+/* ---------- Badge'lar (holat ranglari) ------------------------------------ */
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.32em 0.65em;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.badge-success, .badge-paid { background: var(--green-soft); color: var(--green); }
+.badge-danger, .badge-debt { background: var(--red-soft); color: var(--red); }
+.badge-warning, .badge-pending { background: var(--amber-soft); color: var(--amber); }
+.badge-secondary, .badge-archived { background: var(--gray-soft); color: #5C6784; }
+.badge-info { background: var(--indigo-soft); color: var(--indigo); }
+.badge-light { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+/* ---------- Alert / xabarlar ---------------------------------------------- */
+.alert {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  padding: 0.8rem 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.alert-success { background: var(--green-soft); border-color: #C7EBD5; color: #0F6B31; }
+.alert-danger { background: var(--red-soft); border-color: #F6C7C9; color: #A2262B; }
+.alert-warning { background: var(--amber-soft); border-color: #F7DDA8; color: #8A5906; }
+.alert-info { background: var(--indigo-soft); border-color: #CFD7F8; color: #2C3AA5; }
+.alert-light { background: var(--surface); border-color: var(--border); color: var(--text); }
+.alert .close { color: inherit; opacity: 0.6; }
+.alert .close:hover { opacity: 1; }
+
+/* ---------- Pagination ---------------------------------------------------- */
+.pagination { gap: 0.25rem; margin-bottom: 0; }
+.pagination .page-item .page-link {
+  border: 1px solid var(--border);
+  border-radius: 9px !important;
+  color: #4A5676;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.75rem;
+  min-width: 36px;
+  text-align: center;
+}
+.pagination .page-item .page-link:hover { background: var(--indigo-soft); color: var(--indigo); border-color: #CFD7F8; }
+.pagination .page-item.active .page-link {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+.pagination .page-item.disabled .page-link { color: #B4BDD6; background: var(--bg); }
+
+/* ---------- Modal --------------------------------------------------------- */
+.modal-content {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 18px 48px rgba(15, 27, 61, 0.22);
+}
+.modal-header { border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; }
+.modal-title { font-weight: 700; font-size: 1.05rem; }
+.modal-body { padding: 1.15rem 1.25rem; }
+.modal-footer { border-top: 1px solid var(--border); padding: 0.85rem 1.25rem; }
+.modal-backdrop.show { opacity: 0.45; }
+
+/* ---------- Bo'sh holat --------------------------------------------------- */
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed #D6DEED;
+  border-radius: var(--radius);
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- Daromad diagrammasi (fallback ustunlar) ----------------------- */
+.chart-box { position: relative; height: 280px; overflow-y: auto; }
+.fb-row { display: flex; align-items: center; margin-bottom: 0.45rem; font-size: 0.82rem; }
+.fb-label { flex: 0 0 38%; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 0.5rem; color: var(--muted); }
+.fb-bar { flex: 1 1 auto; background: #EDF0F8; border-radius: 999px; height: 0.7rem; overflow: hidden; }
+.fb-bar > span { display: block; height: 100%; background: var(--indigo); border-radius: 999px; }
+.fb-value { flex: 0 0 auto; padding-left: 0.5rem; white-space: nowrap; font-weight: 600; }
+
+[data-live-results] { transition: opacity 0.15s ease-in-out; }
+[data-live-results].is-loading { opacity: 0.6; pointer-events: none; }
+
+/* ---------- To'lov cheki (billing/chek.html) ------------------------------ */
+.chek {
+  max-width: 23rem;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.4rem;
+}
+.chek .row-line { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; padding: 0.22rem 0; }
+.chek .row-line span:first-child { color: var(--muted); }
+.chek .bekor {
+  border: 2px solid var(--red);
+  color: var(--red);
+  text-align: center;
+  font-weight: 700;
+  padding: 0.25rem;
+  margin-bottom: 0.75rem;
+  transform: rotate(-2deg);
+  border-radius: 8px;
+}
+
+/* ---------- Kirish va anonim sahifalar ------------------------------------ */
 body.login-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #e9eef6 0%, #f8fafc 100%);
+  background: var(--bg);
+  background-image: radial-gradient(circle at 15% 15%, rgba(67, 86, 224, 0.1), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(15, 27, 61, 0.08), transparent 40%);
 }
-
-body.login-page main {
-  width: 100%;
-}
-
+.auth-main { width: 100%; }
+.auth-shell { width: 100%; max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
 .login-card {
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(15, 27, 61, 0.12);
+  overflow: hidden;
+}
+.login-card .card-body { padding: 2rem 1.75rem !important; }
+.login-brand {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--indigo);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 0.85rem;
+  box-shadow: 0 8px 18px rgba(67, 86, 224, 0.35);
+}
+.login-title { font-weight: 700; color: var(--text); margin-bottom: 0.15rem; }
+.login-sub { color: var(--muted); font-size: 0.875rem; margin-bottom: 1.4rem; }
+
+/* ---------- Xatolar sahifasi ---------------------------------------------- */
+.error-code {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+}
+.error-code.is-warning { color: var(--amber); }
+.error-code.is-danger { color: var(--red); }
+
+/* ---------- Responsiv ----------------------------------------------------- */
+@media (max-width: 991.98px) {
+  .sidebar { transform: translateX(-100%); box-shadow: 0 0 40px rgba(15, 27, 61, 0.25); }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  body.sidebar-open .app-backdrop { display: block; }
+  .app-main { margin-left: 0; }
+  .topbar { padding: 0 1rem; }
+  .topbar-toggle { display: inline-flex; }
+  .app-content { padding: 1.1rem 1rem 1.75rem; }
 }
 
-/* Jadval va formalar uchun qulaylik */
-.table td,
-.table th {
-  vertical-align: middle;
+@media (max-width: 575.98px) {
+  .app-content { padding: 0.9rem 0.75rem 1.5rem; }
+  .page-title, .page-head h1 { font-size: 1.2rem; }
+  .stat-card { padding: 0.9rem; gap: 0.7rem; }
+  .stat-value { font-size: 1.1rem; }
+  .card-body { padding: 1rem; }
+  .auth-shell { padding: 1rem; }
 }
 
-/* Hisobotlar: Chart.js bo'lmasa oddiy gorizontal ustunlar */
-.chart-box { position: relative; min-height: 240px; }
-.fb-row { display: flex; align-items: center; margin-bottom: .35rem; font-size: .85rem; }
-.fb-label { flex: 0 0 38%; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .5rem; }
-.fb-bar { flex: 1 1 auto; background: #e9ecef; border-radius: .2rem; height: 1rem; }
-.fb-bar > span { display: block; height: 100%; background: #007bff; border-radius: .2rem; }
-.fb-value { flex: 0 0 auto; padding-left: .5rem; white-space: nowrap; }
-
-/* To'lov cheki (billing/chek.html) */
-.chek { max-width: 22rem; margin: 0 auto; background: #fff; border: 1px solid #dee2e6; border-radius: .5rem; padding: 1.25rem; }
-.chek .row-line { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; padding: .15rem 0; }
-.chek .row-line span:first-child { color: #6c757d; }
-.chek .bekor { border: 2px solid #dc3545; color: #dc3545; text-align: center; font-weight: 700; padding: .25rem; margin-bottom: .75rem; transform: rotate(-2deg); }
-
+/* ---------- Chop etish ---------------------------------------------------- */
 @media print {
   body { background: #fff; }
-  .navbar, .no-print, .alert { display: none !important; }
-  .chek { border: 0; max-width: 100%; }
+  .sidebar, .topbar, .app-backdrop, .no-print, .alert { display: none !important; }
+  .app-main { margin-left: 0; }
+  .app-content { padding: 0; }
+  .chek { border: 0; max-width: 100%; box-shadow: none; }
 }

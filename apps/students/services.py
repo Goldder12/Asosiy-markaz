@@ -1,4 +1,5 @@
 """O'quvchi bo'yicha biznes qoidalar: yaratish, tahrirlash, arxivlash."""
+
 from collections.abc import Mapping
 
 from apps.core.exceptions import DomainError

@@ -17,7 +17,6 @@ asosiy_markaz/
 ├── templates/         base.html, partials/, auth/login.html, errors/{403,404,500}.html
 ├── static/            css/app.css, js/app.js, vendor/ (Bootstrap, jQuery, ikonalar — lokal)
 ├── docs/              00_REJA.md, qismlar/, original/ (TZ, TD, STRUKTURE)
-├── legacy/            eski kod (faqat ko'rib chiqish uchun, ishga tushirilmaydi)
 ├── scripts/           migrate_legacy_data.py, backup_postgres.sh, restore_postgres.sh
 ├── tests/             e2e/ (to'lov → ulush → maosh), legacy/ (ko'chirish sinovlari)
 ├── .github/workflows/ci.yml   Dockerfile  docker-compose.yml  (ixtiyoriy)

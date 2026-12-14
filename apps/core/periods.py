@@ -3,6 +3,7 @@
 Locale (`strftime('%B')`) ishlatilmaydi. "Bugun/joriy oy" — `timezone.localdate()`
 (Asia/Tashkent) orqali.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

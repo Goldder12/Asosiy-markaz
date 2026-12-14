@@ -3,6 +3,7 @@
 Servislar ORM'ni bilmaydi: ular konstruktor orqali `interfaces.py` dagi kontraktga mos
 repository oladi (testda — soxta). Tranzaksiya va xatolar shu yerda `DomainError` bo'ladi.
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping

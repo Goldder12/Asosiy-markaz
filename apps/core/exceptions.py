@@ -1,4 +1,4 @@
-"""Biznes qoidalari buzilganda ko'tariladigan istisnolar (view ularni formaga xato qilib qo'shadi)."""
+"""Biznes qoidalari buziladigan holatlar uchun istisnolar (view ularni formaga xato qiladi)."""
 
 
 class DomainError(Exception):

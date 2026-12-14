@@ -5,11 +5,11 @@
 
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-2 mb-md-0">Qarzdorlik — {{ davr }}</h1>
+  <h1 class="h3 mb-2 mb-md-0" data-live-slot="title">Qarzdorlik — {{ davr }}</h1>
   <a href="{% url 'billing:list' %}" class="btn btn-outline-secondary">To'lovlar</a>
 </div>
 
-<form method="get" class="card card-body mb-3">
+<form method="get" class="card card-body mb-3" data-live-filter>
   <div class="form-row align-items-end">
     <div class="form-group col-md-3 mb-md-0">
       <label for="{{ filter_form.davr.id_for_label }}" class="small text-muted mb-1">Oy</label>
@@ -20,9 +20,9 @@
       <label for="{{ filter_form.guruh.id_for_label }}" class="small text-muted mb-1">Guruh</label>
       {{ filter_form.guruh }}
     </div>
-    <div class="form-group col-md-3 mb-md-0">
+    <div class="form-group col-md-4 mb-md-0">
       <label for="q" class="small text-muted mb-1">O'quvchi</label>
-      <input type="search" id="q" name="q" value="{{ q }}" class="form-control">
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control" autocomplete="off">
     </div>
     <div class="form-group col-md-2 mb-md-0">
       <div class="custom-control custom-checkbox">
@@ -30,11 +30,10 @@
         <label class="custom-control-label small" for="hammasi">Qarzi yo'qlarni ham</label>
       </div>
     </div>
-    <div class="col-md-1">
-      <button type="submit" class="btn btn-outline-primary btn-block" title="Ko'rsatish"><i class="fas fa-search"></i></button>
-    </div>
   </div>
 </form>
+
+<div data-live-results>
 
 <div class="row mb-3">
   <div class="col-md-4 mb-2"><div class="card card-body py-2"><div class="small text-muted">Kutilgan (chegirma bilan)</div><strong>{{ report.kutilgan|som }}</strong></div></div>
@@ -81,4 +80,5 @@
 <p class="small text-muted mt-2">Hisobot faol yozilishlar bo'yicha (hozirgi holat). Jami qiymatlar filtrga mos barcha qatorlar uchun.</p>
 
 <div class="mt-3">{% include "partials/pagination.html" %}</div>
+</div>
 {% endblock %}

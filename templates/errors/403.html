@@ -2,9 +2,9 @@
 {% block title %}Ruxsat yo'q — 403{% endblock %}
 {% block content %}
 <div class="text-center py-5">
-  <h1 class="display-3 text-warning">403</h1>
+  <div class="error-code is-warning">403</div>
   <p class="lead">Bu sahifaga kirish uchun sizda ruxsat yo'q.</p>
   <p class="text-muted">Agar bu xato deb o'ylasangiz, administratorga murojaat qiling.</p>
-  <a class="btn btn-primary" href="{% url 'core:home' %}">Bosh sahifaga qaytish</a>
+  <a class="btn btn-primary" href="{% url 'core:home' %}"><i class="fas fa-home mr-1"></i>Bosh sahifaga qaytish</a>
 </div>
 {% endblock %}

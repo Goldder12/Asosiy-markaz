@@ -24,6 +24,8 @@ class LoginView(DjangoLoginView):
         if throttle.is_locked():
             logger.warning("Kirish bloklandi: user=%s ip=%s", username, client_ip(request))
             form = self.authentication_form(request=request)  # bog'lanmagan forma
+            # Bog'lanmagan formada `cleaned_data` bo'lmaydi, `add_error` esa unga tayanadi.
+            form.cleaned_data = {}
             form.add_error(
                 None,
                 f"Juda ko'p muvaffaqiyatsiz urinish. {throttle.minutes_left()} daqiqadan "
@@ -39,7 +41,5 @@ class LoginView(DjangoLoginView):
     def form_invalid(self, form):
         username = form.data.get("username", "")
         self._throttle(username).register_failure()
-        logger.warning(
-            "Kirish muvaffaqiyatsiz: user=%s ip=%s", username, client_ip(self.request)
-        )
+        logger.warning("Kirish muvaffaqiyatsiz: user=%s ip=%s", username, client_ip(self.request))
         return super().form_invalid(form)

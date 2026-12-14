@@ -1,4 +1,5 @@
 """Umumiy sozlamalar. Sirlar va muhitga bog'liq qiymatlar `.env` dan olinadi (SEC-01)."""
+
 import os
 from pathlib import Path
 

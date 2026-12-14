@@ -1,11 +1,20 @@
 from django import forms
+from django.core.exceptions import ValidationError
 
 from apps.core.forms import BootstrapFormMixin
-from apps.core.validators import normalize_phone
+from apps.core.validators import PHONE_ERROR, normalize_phone
 
 from .models import Oquvchi
 
 PHONE_PLACEHOLDER = "+998 90 123 45 67"
+
+
+def _cleaned_phone(value: str) -> str:
+    """Telefonni `+998XXXXXXXXX` ga keltiradi; yaroqsiz bo'lsa xato beradi."""
+    phone = normalize_phone(value)
+    if phone is None:
+        raise ValidationError(PHONE_ERROR, code="invalid_phone")
+    return phone
 
 
 class OquvchiForm(BootstrapFormMixin, forms.ModelForm):
@@ -23,11 +32,11 @@ class OquvchiForm(BootstrapFormMixin, forms.ModelForm):
         }
 
     def clean_telefon(self):
-        return normalize_phone(self.cleaned_data["telefon"])
+        return _cleaned_phone(self.cleaned_data["telefon"])
 
     def clean_ota_ona_telefon(self):
         value = self.cleaned_data.get("ota_ona_telefon")
-        return normalize_phone(value) if value else None
+        return _cleaned_phone(value) if value else None
 
     def clean_ota_onasi(self):
         return self.cleaned_data.get("ota_onasi") or None

@@ -32,8 +32,8 @@ Dockerfile, docker-compose.yml     (ixtiyoriy)    docs/adr/   arxitektura qarorl
 - [x] Barcha sahifalar `base.html` dan; bitta Bootstrap; lokal `vendor/`
 - [x] `404/500`, xabarlar, bir xil o'zbek tili
 ### C. Sifat
-- [ ] Umumiy qamrov ≥ 70 %, `billing` va `courses` services ≥ 90 %
-- [ ] `ruff` toza, `import *` yo'q
+- [x] Umumiy qamrov ≥ 70 %, `billing` va `courses` services ≥ 90 %
+- [x] `ruff` toza, `import *` yo'q
 ### D. Joylashtirish
 - [x] `prod.py`: PostgreSQL, `whitenoise`, secure cookie, HSTS
 - [x] Kunlik zaxira (`pg_dump`) va tiklash tartibi
@@ -49,14 +49,23 @@ Dockerfile, docker-compose.yml     (ixtiyoriy)    docs/adr/   arxitektura qarorl
 6. Testlar yashil; bitta `base.html`; internetsiz ishlaydi.
 
 ## Bajarilganlar holati (6-qism yakunlanganda)
-**Yozilgan va sinalgan (Django'siz):** ko'chirish skriptining toza qismi — 37 test, `tests/test_dburl.py` — 8 test.
-**Yozilgan, lekin shu muhitda ISHGA TUSHIRILMAGAN** (Django/PostgreSQL/ruff o'rnatilmagan, tarmoq yopiq edi) —
-o'z kompyuteringizda/CI'da birinchi navbatda yurgizing:
-- [ ] `pytest` — jumladan `tests/e2e/`, `tests/legacy/test_apply_legacy_data.py`, `apps/core/tests/test_health.py`
-- [ ] Qamrov: umumiy ≥ 70 %, `billing`/`courses` services ≥ 90 % (CI tekshiradi; o'lchanmagan)
-- [ ] `ruff check . && ruff format .` (skript va yangi testlar qo'lda yozilgan — bir marta `ruff format .` kerak)
-- [ ] `python manage.py check --deploy --settings=config.settings.prod` (ogohlantirishsiz)
-- [ ] `collectstatic` va `docker compose up` (ixtiyoriy)
-- [ ] Haqiqiy `db.sqlite3` bilan `scripts/migrate_legacy_data.py` (reja → qarorlar → `--apply`), `docs/kochirish.md`
+**2026-12-14 — lokal tekshiruv (Python 3.14, SQLite, `.venv`; PostgreSQL/CI muhiti emas):**
+- [x] `pytest --cov` — **497 passed, 2 skipped** (parallel to'lov testlari SQLite'da o'tkazib yuboriladi), 95.97 % qamrov
+- [x] Qamrov: umumiy **95.97 %** (≥ 70 %), `billing/services` + `courses/services.py` — **99 %** (≥ 90 %)
+- [x] `ruff check .` va `ruff format --check .` — toza (butun loyiha bir marta formatlandi)
+- [x] `python manage.py check --deploy --settings=config.settings.prod` — ogohlantirishsiz
+- [x] `collectstatic --noinput` (prod sozlamalari, whitenoise) — 137 fayl yig'ildi
+- [ ] `docker compose up` — `docker compose config` to'g'ri (sinov muhitida ishga tushirilmadi, ixtiyoriy)
+- [ ] Haqiqiy `db.sqlite3` bilan `--apply`: reja rejimida 2 ta qaror kutayotgan noaniqlik bor (guruh#7 «Matematika 1» uchun fan va o'qituvchi), BIZ-04 balans farqi (2 766 000) buxgalter tasdig'ini kutadi. `--apply` oqimi **sinov bazasida** to'liq tekshirildi (399 o'quvchi, 2 guruh, 4 to'lov, 3 chiqim — barcha solishtiruvlar ✅). Batafsil: `docs/kochirish.md`.
+
+**Tekshiruvda topilib tuzatilgan xatolar:**
+- Kirish bloklanganda (429) `LoginForm.add_error` `cleaned_data` yo'qligidan 500 berardi → tuzatildi.
+- `OquvchiForm`: yaroqsiz `ota_ona_telefon` jimgina `None` bo'lib qolardi → endi validatsiya xatosi.
+- `OqituvchiForm`: `foiz="   "` (bo'sh joy) «Raqamni kiriting» xatosini berardi → endi 0.
+- `PaymentService.accept`: poyga holatida bazaning UNIQUE cheklovi `IntegrityError` bo'lib chiqardi → `DuplicatePayment` ga aylantiriladi (ichki savepoint bilan).
+- `billing` viewlari testlari: F.I.Sh. tartibi (`familiya ism` — `full_name` kabi) va HTML-escape qilingan apostrof bo'yicha kutilmalar tuzatildi.
+- Legacy testida SQLite ulanishi Windows'da faylni bloklab qolardi → ulanish yopiladi.
+- Ruff: uzun qatorlar, `Registry[T]` (PEP 695), B008 standart argument, import tartibi.
+
 **Ataylab qoldirilgan:** `config/settings/{dev,prod}.py` da `from .base import *` (Django an'anasi; ruff `F403/F405`
 faqat shu fayllar uchun o'chirilgan). Tavsiya etilgan imkoniyatlar (davomat, jadval, PDF chek, SMS) — keyingi bosqich.

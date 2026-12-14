@@ -1,4 +1,5 @@
 """Ro'yxat sahifalari uchun bitta mixin: qidiruv (?q=), limit (?limit=), paginatsiya (ARC-07)."""
+
 from django.core.paginator import Paginator
 from django.db.models import Q
 

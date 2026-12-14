@@ -326,16 +326,22 @@ class TolovForm(forms.Form):
 ```python
 # apps/billing/services/payment_service.py — biznes qoida + tranzaksiya
 class PaymentService:
-    def __init__(self, tolovlar: TolovRepository, ledger: LedgerService,
-                 share: ShareCalculator, clock: Clock):
+    def __init__(
+        self, tolovlar: TolovRepository, ledger: LedgerService, share: ShareCalculator, clock: Clock
+    ):
         self._tolovlar, self._ledger, self._share, self._clock = tolovlar, ledger, share, clock
 
     @transaction.atomic
     def accept(self, *, yozilish, davr, summa, qabul_qilgan) -> Tolov:
         if self._tolovlar.exists(yozilish, davr):
             raise DuplicatePayment(davr)
-        tolov = self._tolovlar.add(yozilish=yozilish, davr=davr, summa=summa,
-                                   qabul_qilgan=qabul_qilgan, vaqt=self._clock.now())
+        tolov = self._tolovlar.add(
+            yozilish=yozilish,
+            davr=davr,
+            summa=summa,
+            qabul_qilgan=qabul_qilgan,
+            vaqt=self._clock.now(),
+        )
         ulush = self._share.for_teacher(yozilish.guruh.oqituvchi, summa)
         self._ledger.accrue(yozilish.guruh.oqituvchi, ulush, tolov=tolov)
         return tolov
@@ -343,7 +349,9 @@ class PaymentService:
     @transaction.atomic
     def cancel(self, tolov: Tolov, *, sabab: str) -> None:
         self._tolovlar.mark_cancelled(tolov, self._clock.now())
-        self._ledger.reverse_for(tolov, izoh=sabab)      # storno — balans qayta hisoblanmaydi, tuzatiladi
+        self._ledger.reverse_for(
+            tolov, izoh=sabab
+        )  # storno — balans qayta hisoblanmaydi, tuzatiladi
 ```
 
 > Shu bilan **BIZ-01** hal bo'ladi: modelning `save()` da yon ta'sir yo'q; tahrir = `cancel` + yangi `accept`.
@@ -355,9 +363,11 @@ class PaymentService:
 class ShareCalculator(Protocol):
     def for_teacher(self, oqituvchi: Oqituvchi, summa: Decimal) -> Decimal: ...
 
+
 class PercentShare:
     def for_teacher(self, oqituvchi, summa):
         return (summa * oqituvchi.foiz / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
 
 # Ertaga: FixedShare, TieredShare — mavjud kodga tegmasdan qo'shiladi
 ```
@@ -366,14 +376,20 @@ class PercentShare:
 # apps/exchange/registry.py
 EXPORTERS: dict[str, type[Exporter]] = {}
 
+
 def register(name):
-    def deco(cls): EXPORTERS[name] = cls; return cls
+    def deco(cls):
+        EXPORTERS[name] = cls
+        return cls
+
     return deco
+
 
 # apps/exchange/exporters/datasets.py
 @register("oquvchi")
 class OquvchiDataset(TabularExporter):
     headers = ["Ism", "Familiya", "Telefon", "Guruhlar"]
+
     def rows(self): ...
 ```
 
@@ -386,7 +402,9 @@ class OquvchiDataset(TabularExporter):
 class Exporter(Protocol):
     content_type: str
     filename: str
+
     def write(self, out: IO[bytes]) -> None: ...
+
 
 # XlsxExporter va CsvExporter bir-birining o'rniga ishlatiladi; view farqni bilmaydi
 ```
@@ -399,6 +417,7 @@ Modellarda `save()` o'zgartirilmaydi; biznes yon ta'sir — faqat service'larda.
 class TolovReader(Protocol):
     def exists(self, yozilish, davr) -> bool: ...
     def for_period(self, davr) -> QuerySet[Tolov]: ...
+
 
 class TolovWriter(Protocol):
     def add(self, **kw) -> Tolov: ...
@@ -433,17 +452,36 @@ def test_duplicate_payment_rejected():
 
 ```python
 # apps/core/periods.py
-OY_NOMLARI = ("Yanvar","Fevral","Mart","Aprel","May","Iyun",
-              "Iyul","Avgust","Sentyabr","Oktyabr","Noyabr","Dekabr")
+OY_NOMLARI = (
+    "Yanvar",
+    "Fevral",
+    "Mart",
+    "Aprel",
+    "May",
+    "Iyun",
+    "Iyul",
+    "Avgust",
+    "Sentyabr",
+    "Oktyabr",
+    "Noyabr",
+    "Dekabr",
+)
+
 
 @dataclass(frozen=True, order=True)
 class Period:
     yil: int
     oy: int
-    def first_day(self) -> date: return date(self.yil, self.oy, 1)
-    def __str__(self): return f"{OY_NOMLARI[self.oy-1]} {self.yil}"
+
+    def first_day(self) -> date:
+        return date(self.yil, self.oy, 1)
+
+    def __str__(self):
+        return f"{OY_NOMLARI[self.oy - 1]} {self.yil}"
+
     @classmethod
-    def from_date(cls, d: date): return cls(d.year, d.month)
+    def from_date(cls, d: date):
+        return cls(d.year, d.month)
 ```
 
 Locale (`strftime('%B')`) ishlatilmaydi; "bugun/joriy oy" `timezone.localdate()` (Asia/Tashkent) bilan.

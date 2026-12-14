@@ -1,4 +1,5 @@
 """Kurslar modulining biznes istisnolari (view ularni xabar sifatida ko'rsatadi)."""
+
 from apps.core.exceptions import DomainError
 
 

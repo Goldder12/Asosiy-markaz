@@ -1,4 +1,5 @@
 """O'qituvchi bo'yicha biznes qoidalar: yaratish, tahrirlash, arxivlash."""
+
 from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
 

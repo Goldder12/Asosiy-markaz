@@ -1,4 +1,5 @@
 """Testlar uchun yordamchilar (test_*.py emas — avtomatik yig'ilmaydi)."""
+
 from datetime import UTC, date, datetime
 
 from django.contrib.auth import get_user_model

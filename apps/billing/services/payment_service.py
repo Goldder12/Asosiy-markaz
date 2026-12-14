@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from apps.core.clock import Clock, SystemClock
 from apps.core.exceptions import DomainError
@@ -52,14 +52,19 @@ class PaymentService:
             raise DuplicatePayment(Period.from_date(davr))
 
         now = self._clock.now()
-        tolov = self._tolovlar.add(
-            yozilish=yozilish,
-            davr=davr,
-            summa=summa,
-            tolangan_vaqt=now,
-            qabul_qilgan=qabul_qilgan,
-            izoh=izoh,
-        )
+        try:
+            # Poyga: UNIQUE cheklov buzilsa — ichki savepoint, tashqi tranzaksiya buzilmaydi.
+            with transaction.atomic():
+                tolov = self._tolovlar.add(
+                    yozilish=yozilish,
+                    davr=davr,
+                    summa=summa,
+                    tolangan_vaqt=now,
+                    qabul_qilgan=qabul_qilgan,
+                    izoh=izoh,
+                )
+        except IntegrityError as exc:
+            raise DuplicatePayment(Period.from_date(davr)) from exc
         oqituvchi = yozilish.guruh.oqituvchi
         ulush = self._share.for_teacher(oqituvchi, summa)
         self._ledger.accrue(

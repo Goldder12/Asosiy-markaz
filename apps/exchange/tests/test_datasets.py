@@ -19,6 +19,7 @@ from apps.students.models import Oquvchi
 from .helpers import export_table
 
 NOW = datetime(2026, 12, 2, 7, 0, tzinfo=UTC)  # Toshkentda 12:00
+DEFAULT_DAVR = Period(2026, 12)
 
 
 class DatasetTests(TestCase):
@@ -28,7 +29,7 @@ class DatasetTests(TestCase):
         self.karimov = make_yozilish(self.guruh, make_oquvchi("Sardor", "Karimov"))
         self.aliyev = make_yozilish(self.guruh, make_oquvchi("Ali", "Aliyev"))
 
-    def accept(self, yozilish, davr=Period(2026, 12), summa=300000, clock=None):
+    def accept(self, yozilish, davr=DEFAULT_DAVR, summa=300000, clock=None):
         return payment_service(clock).accept(
             yozilish=yozilish, davr=davr, summa=summa, qabul_qilgan=self.kassir
         )
@@ -67,14 +68,14 @@ class DatasetTests(TestCase):
 
     def test_oquvchi_eksporti_formula_himoyasi_va_n_plus_1_siz(self):
         Oquvchi.objects.create(
-            ism="=HYPERLINK(\"http://x\")", familiya="Hack", maktab="1", telefon="+998900000009"
+            ism='=HYPERLINK("http://x")', familiya="Hack", maktab="1", telefon="+998900000009"
         )
         with CaptureQueriesContext(connection) as ctx:
             table = export_table("oquvchi")
             list(OquvchiDataset().rows())
         self.assertLessEqual(len(ctx), 6)
         names = [r.cells[0] for r in table.rows]
-        self.assertIn("'=HYPERLINK(\"http://x\")", names)
+        self.assertIn('\'=HYPERLINK("http://x")', names)
         self.assertTrue(all(not n.startswith("=") for n in names))
         guruhlar = {r.cells[1]: r.cells[table.headers.index("Guruhlar")] for r in table.rows}
         self.assertEqual(guruhlar["Karimov"], "Mat-1")

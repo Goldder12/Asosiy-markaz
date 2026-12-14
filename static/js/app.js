@@ -35,4 +35,159 @@ $(function () {
   $(document).on('click', '[data-ui="back"]', function () {
     window.history.back();
   });
+
+  // Mobil sidebar: ochish/yopish (desktopda sidebar doim ko'rinadi)
+  function setSidebar(open) {
+    document.body.classList.toggle('sidebar-open', open);
+    document.querySelectorAll('[data-sidebar-toggle]').forEach(function (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  $(document).on('click', '[data-sidebar-toggle]', function () {
+    setSidebar(!document.body.classList.contains('sidebar-open'));
+  });
+  $(document).on('click', '[data-sidebar-close]', function () {
+    setSidebar(false);
+  });
+  $(document).on('keydown', function (event) {
+    if (event.key === 'Escape') {
+      setSidebar(false);
+    }
+  });
+  $(window).on('resize', function () {
+    if (window.innerWidth > 991) {
+      setSidebar(false);
+    }
+  });
+
+  // Real-time filtrlash: tugmasiz, yozish/tanlash zahoti serverdan natija yangilanadi
+  initLiveFilters();
 });
+
+function initLiveFilters() {
+  var forms = document.querySelectorAll('form[data-live-filter]');
+  if (!forms.length || !window.fetch || !window.DOMParser) {
+    return;
+  }
+
+  forms.forEach(function (form) {
+    var results = document.querySelector('[data-live-results]');
+    if (!results) {
+      return;
+    }
+
+    var timer = null;
+    var controller = null;
+    var lastUrl = buildUrl(form);
+
+    function buildUrl(targetForm) {
+      var params = new URLSearchParams();
+      var data = new FormData(targetForm);
+      data.forEach(function (value, key) {
+        var text = typeof value === 'string' ? value.trim() : value;
+        if (text !== '') {
+          params.append(key, typeof value === 'string' ? value : String(value));
+        }
+      });
+      var query = params.toString();
+      var action = targetForm.getAttribute('action') || window.location.pathname;
+      return query ? action + '?' + query : action;
+    }
+
+    function applyUpdate(force) {
+      var url = buildUrl(form);
+      if (!force && url === lastUrl) {
+        return;
+      }
+      lastUrl = url;
+
+      if (controller) {
+        controller.abort();
+      }
+      controller = window.AbortController ? new AbortController() : null;
+      results.classList.add('is-loading');
+      results.setAttribute('aria-busy', 'true');
+
+      fetch(url, {
+        signal: controller ? controller.signal : undefined,
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(function (response) {
+          if (!response.ok || (response.redirected && response.url.indexOf('/login') !== -1)) {
+            window.location.assign(url);
+            return null;
+          }
+          return response.text();
+        })
+        .then(function (html) {
+          if (html === null) {
+            return;
+          }
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var nextResults = doc.querySelector('[data-live-results]');
+          if (!nextResults) {
+            window.location.assign(url);
+            return;
+          }
+          results.innerHTML = nextResults.innerHTML;
+          doc.querySelectorAll('[data-live-slot]').forEach(function (freshSlot) {
+            var name = freshSlot.getAttribute('data-live-slot');
+            var currentSlot = document.querySelector('[data-live-slot="' + name + '"]');
+            if (currentSlot) {
+              currentSlot.replaceWith(document.importNode(freshSlot, true));
+            }
+          });
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, '', url);
+          }
+          document.dispatchEvent(new CustomEvent('livefilter:updated', { detail: { url: url } }));
+        })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') {
+            return;
+          }
+          window.location.assign(url);
+        })
+        .finally(function () {
+          results.classList.remove('is-loading');
+          results.removeAttribute('aria-busy');
+        });
+    }
+
+    function scheduleUpdate(delay) {
+      window.clearTimeout(timer);
+      if (delay > 0) {
+        timer = window.setTimeout(function () {
+          applyUpdate(false);
+        }, delay);
+      } else {
+        applyUpdate(false);
+      }
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      window.clearTimeout(timer);
+      applyUpdate(true);
+    });
+
+    form.addEventListener('input', function (event) {
+      var target = event.target;
+      if (target && (target.type === 'search' || target.type === 'text')) {
+        scheduleUpdate(250);
+      }
+    });
+
+    form.addEventListener('search', function () {
+      scheduleUpdate(0);
+    });
+
+    form.addEventListener('change', function (event) {
+      var target = event.target;
+      if (target && target.type !== 'search' && target.type !== 'text') {
+        scheduleUpdate(0);
+      }
+    });
+  });
+}

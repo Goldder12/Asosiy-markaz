@@ -60,8 +60,10 @@ class RoundTripTests(TestCase):
         self.assertEqual(report.created, 1)
 
         restored = Guruh.objects.get(nomi="Mat-1")
-        self.assertEqual((restored.fan, restored.narx, restored.oqituvchi.ism),
-                         (self.fan, Decimal("300000"), "Dilshod Rahimov"))
+        self.assertEqual(
+            (restored.fan, restored.narx, restored.oqituvchi.ism),
+            (self.fan, Decimal("300000"), "Dilshod Rahimov"),
+        )
         for old, new in zip(before[0], list(Oquvchi.objects.values()), strict=True):
             for field in ("ism", "familiya", "telefon", "maktab", "manzil", "ota_onasi", "holat"):
                 self.assertEqual(old[field], new[field])

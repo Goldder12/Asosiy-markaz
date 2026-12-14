@@ -32,12 +32,24 @@ def make_legacy_db(path: Path, *, tolovlar=None, chiqimlar=None, maosh=568000, f
     connection.executemany(
         "INSERT INTO appone_oquvchi VALUES (?,?,?,?,?,?,?,?,?)",
         [
-            (1, "Ali", "Valiyev", "Chilonzor 7-uy", "5-maktab", "+998901112233", "Karim", "+998901112244", 300000),
+            (
+                1,
+                "Ali",
+                "Valiyev",
+                "Chilonzor 7-uy",
+                "5-maktab",
+                "+998901112233",
+                "Karim",
+                "+998901112244",
+                300000,
+            ),
             (2, "Vali", "Aliyev", "Yunusobod 3-uy", "7-maktab", "901112255 ", None, None, 250000),
         ],
     )
     connection.execute("INSERT INTO appone_fan VALUES (1, 'Matematika')")
-    connection.execute("INSERT INTO appone_oqituvchi VALUES (1, 'Dilshod', '+998901234567', ?, ?)", (maosh, foiz))
+    connection.execute(
+        "INSERT INTO appone_oqituvchi VALUES (1, 'Dilshod', '+998901234567', ?, ?)", (maosh, foiz)
+    )
     connection.execute("INSERT INTO appone_oqituvchi_fani VALUES (1, 1, 1)")
     connection.execute("INSERT INTO apptwo_guruh VALUES (1, 'Mat-1', ?, 300000, 0)", (daraja,))
     connection.executemany(

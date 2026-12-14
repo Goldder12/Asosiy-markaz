@@ -1,4 +1,5 @@
 """Ro'yxatlar uchun server tomonidagi qidiruv (FE-04): butun bazadan qidiradi."""
+
 import re
 
 from django.db.models import Q

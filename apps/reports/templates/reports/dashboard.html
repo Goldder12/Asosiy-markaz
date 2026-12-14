@@ -4,69 +4,170 @@
 {% block title %}Hisobotlar — Asosiy markaz{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-2 mb-md-0">Hisobotlar: {{ dan }} — {{ gacha }}</h1>
+<div class="page-head">
   <div>
-    <a href="{% url 'exchange:export' 'statistika' %}?dan_oy={{ dan.yil }}-{{ dan.oy|stringformat:'02d' }}&gacha_oy={{ gacha.yil }}-{{ gacha.oy|stringformat:'02d' }}" class="btn btn-outline-secondary btn-sm">Statistika (Excel)</a>
-    <a href="{% url 'billing:qarzdorlik' %}" class="btn btn-outline-secondary btn-sm">Qarzdorlik</a>
+    <h1 class="page-title">Hisobotlar</h1>
+    <div class="page-sub" data-live-slot="title">{{ dan }} — {{ gacha }}</div>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'exchange:export' 'statistika' %}?dan_oy={{ dan.yil }}-{{ dan.oy|stringformat:'02d' }}&gacha_oy={{ gacha.yil }}-{{ gacha.oy|stringformat:'02d' }}" class="btn btn-outline-secondary btn-sm" data-live-slot="export-link"><i class="fas fa-file-excel mr-1"></i>Statistika (Excel)</a>
+    <a href="{% url 'billing:qarzdorlik' %}" class="btn btn-outline-danger btn-sm"><i class="fas fa-exclamation-circle mr-1"></i>Qarzdorlik</a>
   </div>
 </div>
 
-<form method="get" class="card card-body mb-3">
+<form method="get" class="filter-card" data-live-filter>
   <div class="form-row align-items-end">
     <div class="form-group col-md-4 mb-md-0">
-      <label class="small text-muted mb-1" for="{{ filter_form.dan.id_for_label }}">{{ filter_form.dan.label }}</label>
+      <label class="small mb-1" for="{{ filter_form.dan.id_for_label }}">{{ filter_form.dan.label }}</label>
       {{ filter_form.dan }}
     </div>
     <div class="form-group col-md-4 mb-md-0">
-      <label class="small text-muted mb-1" for="{{ filter_form.gacha.id_for_label }}">{{ filter_form.gacha.label }}</label>
+      <label class="small mb-1" for="{{ filter_form.gacha.id_for_label }}">{{ filter_form.gacha.label }}</label>
       {{ filter_form.gacha }}
     </div>
-    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-block">Ko'rsatish</button></div>
   </div>
-  {% for field in filter_form %}{% for error in field.errors %}<div class="text-danger small mt-1">{{ error }} (standart oraliq ko'rsatilmoqda)</div>{% endfor %}{% endfor %}
+  <div data-live-slot="filter-errors">
+    {% for field in filter_form %}{% for error in field.errors %}<div class="text-danger small mt-1">{{ error }} (standart oraliq ko'rsatilmoqda)</div>{% endfor %}{% endfor %}
+  </div>
 </form>
 
-<div class="row mb-3">
-  <div class="col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">Tushum (tanlangan oraliq)</div><strong>{{ d.jami.jami|som }}</strong><span class="small text-muted">{{ d.jami.soni }} ta to'lov</span></div></div>
-  <div class="col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">Bugungi tushum</div><strong>{{ d.bugun.jami|som }}</strong><span class="small text-muted">{{ d.bugun.soni }} ta to'lov</span></div></div>
-  <div class="col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">{{ gacha }}: kutilgan</div><strong>{{ d.qarz.kutilgan|som }}</strong><span class="small text-muted">to'langan {{ d.qarz.tolangan|som }}</span></div></div>
-  <div class="col-md-3 mb-2"><div class="card card-body py-2"><div class="small text-muted">{{ gacha }}: qarzdorlik</div><strong class="text-danger">{{ d.qarz.qarz|som }}</strong></div></div>
+<div data-live-results>
+
+<div class="row">
+  <div class="col-sm-6 col-xl-3 mb-3">
+    <div class="stat-card">
+      <span class="stat-icon"><i class="fas fa-chart-line"></i></span>
+      <div class="stat-info">
+        <div class="stat-label">Tushum (tanlangan oraliq)</div>
+        <div class="stat-value">{{ d.jami.jami|som }}</div>
+        <div class="stat-hint">{{ d.jami.soni }} ta to'lov</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3 mb-3">
+    <div class="stat-card">
+      <span class="stat-icon is-green"><i class="fas fa-calendar-check"></i></span>
+      <div class="stat-info">
+        <div class="stat-label">Bugungi tushum</div>
+        <div class="stat-value">{{ d.bugun.jami|som }}</div>
+        <div class="stat-hint">{{ d.bugun.soni }} ta to'lov</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3 mb-3">
+    <div class="stat-card">
+      <span class="stat-icon is-amber"><i class="fas fa-wallet"></i></span>
+      <div class="stat-info">
+        <div class="stat-label">{{ gacha }}: kutilgan</div>
+        <div class="stat-value">{{ d.qarz.kutilgan|som }}</div>
+        <div class="stat-hint">to'langan {{ d.qarz.tolangan|som }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3 mb-3">
+    <div class="stat-card">
+      <span class="stat-icon is-red"><i class="fas fa-exclamation-triangle"></i></span>
+      <div class="stat-info">
+        <div class="stat-label">{{ gacha }}: qarzdorlik</div>
+        <div class="stat-value text-debt">{{ d.qarz.qarz|som }}</div>
+        <div class="stat-hint">qarzdor o'quvchilar yig'indisi</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="reports-charts" data-url="{{ data_url }}">
   <div class="row">
-    <div class="col-lg-8 mb-3"><div class="card"><div class="card-header">Oylik tushum</div><div class="card-body chart-box" data-chart="oylik" data-key="tushum" data-type="bar"></div></div></div>
-    <div class="col-lg-4 mb-3"><div class="card"><div class="card-header">Fan bo'yicha tushum</div><div class="card-body chart-box" data-chart="fan" data-key="tushum" data-type="doughnut"></div></div></div>
-    <div class="col-lg-6 mb-3"><div class="card"><div class="card-header">Guruhlar bo'yicha tushum (eng yuqori 10)</div><div class="card-body chart-box" data-chart="guruh" data-key="tushum" data-type="bar"></div></div></div>
-    <div class="col-lg-6 mb-3"><div class="card"><div class="card-header">Qarzdorlik: guruhlar ({{ gacha }})</div><div class="card-body chart-box" data-chart="qarz" data-key="qarz" data-type="bar"></div></div></div>
+    <div class="col-lg-8 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><i class="fas fa-chart-bar mr-2 text-muted"></i>Oylik tushum</div>
+        <div class="card-body"><div class="chart-box" data-chart="oylik" data-key="tushum" data-type="bar"></div></div>
+      </div>
+    </div>
+    <div class="col-lg-4 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><i class="fas fa-chart-pie mr-2 text-muted"></i>Fan bo'yicha tushum</div>
+        <div class="card-body"><div class="chart-box" data-chart="fan" data-key="tushum" data-type="doughnut"></div></div>
+      </div>
+    </div>
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><i class="fas fa-layer-group mr-2 text-muted"></i>Guruhlar bo'yicha tushum (eng yuqori 10)</div>
+        <div class="card-body"><div class="chart-box" data-chart="guruh" data-key="tushum" data-type="bar"></div></div>
+      </div>
+    </div>
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><i class="fas fa-exclamation-circle mr-2 text-muted"></i>Qarzdorlik: guruhlar ({{ gacha }})</div>
+        <div class="card-body"><div class="chart-box" data-chart="qarz" data-key="qarz" data-type="bar"></div></div>
+      </div>
+    </div>
   </div>
   <div id="reports-error" class="alert alert-warning d-none">Diagramma ma'lumotini yuklab bo'lmadi. Jadvallar quyida.</div>
 </div>
 
 <div class="card mb-3">
-  <div class="card-header">Oylik tushum (jadval)</div>
-  <div class="table-responsive"><table class="table table-sm mb-0">
-    <thead class="thead-light"><tr><th>Oy</th><th class="text-right">To'lovlar</th><th class="text-right">Tushum</th></tr></thead>
-    <tbody>{% for m in d.oylik %}<tr><td>{{ m.davr }}</td><td class="text-right">{{ m.soni }}</td><td class="text-right text-nowrap">{{ m.jami|som }}</td></tr>{% endfor %}</tbody>
-  </table></div>
+  <div class="card-header"><i class="fas fa-table mr-2 text-muted"></i>Oylik tushum (jadval)</div>
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="thead-light">
+        <tr><th>Oy</th><th class="text-right">To'lovlar</th><th class="text-right">Tushum</th></tr>
+      </thead>
+      <tbody>
+        {% for m in d.oylik %}
+          <tr>
+            <td>{{ m.davr }}</td>
+            <td class="text-right">{{ m.soni }}</td>
+            <td class="text-right text-nowrap font-weight-bold">{{ m.jami|som }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <div class="card mb-3">
-  <div class="card-header">Guruh to'liqligi — {{ gacha }}</div>
-  <div class="table-responsive"><table class="table table-sm mb-0">
-    <thead class="thead-light"><tr><th>Guruh</th><th>Fan</th><th>O'qituvchi</th><th class="text-right">Faol</th><th class="text-right">To'xtatilgan</th><th class="text-right">To'liq to'lagan</th><th class="text-right">Yig'ilgan</th></tr></thead>
-    <tbody>
-      {% for r in d.toqlik %}
-        <tr><td>{{ r.guruh }}</td><td>{{ r.fan }}</td><td>{{ r.oqituvchi }}</td><td class="text-right">{{ r.oquvchilar }}</td><td class="text-right">{{ r.toxtatilgan }}</td><td class="text-right">{{ r.tolagan }}/{{ r.oquvchilar }}</td><td class="text-right">{{ r.foiz }}%</td></tr>
-      {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">Faol guruh yo'q.</td></tr>{% endfor %}
-    </tbody>
-  </table></div>
+  <div class="card-header"><i class="fas fa-users mr-2 text-muted"></i>Guruh to'liqligi — {{ gacha }}</div>
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="thead-light">
+        <tr>
+          <th>Guruh</th><th>Fan</th><th>O'qituvchi</th>
+          <th class="text-right">Faol</th><th class="text-right">To'xtatilgan</th>
+          <th class="text-right">To'liq to'lagan</th><th class="text-right">Yig'ilgan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in d.toqlik %}
+          <tr>
+            <td class="font-weight-bold">{{ r.guruh }}</td>
+            <td>{{ r.fan }}</td>
+            <td>{{ r.oqituvchi }}</td>
+            <td class="text-right">{{ r.oquvchilar }}</td>
+            <td class="text-right">{{ r.toxtatilgan }}</td>
+            <td class="text-right">{{ r.tolagan }}/{{ r.oquvchilar }}</td>
+            <td class="text-right">
+              {% if r.foiz >= 100 %}
+                <span class="badge badge-paid">{{ r.foiz }}%</span>
+              {% elif r.foiz > 0 %}
+                <span class="badge badge-pending">{{ r.foiz }}%</span>
+              {% else %}
+                <span class="badge badge-debt">{{ r.foiz }}%</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">Faol guruh yo'q.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 <p class="small text-muted">Tushum — bekor qilinmagan to'lovlar. Qarzdorlik va to'liqlik — faol yozilishlarning hozirgi holati bo'yicha.</p>
+</div>
 {% endblock %}
 
 {% block extra_js %}
   {% if has_chartjs %}<script src="{% static chartjs_path %}"></script>{% endif %}
-  <script src="{% static 'js/reports.js' %}"></script>
+  <script src="{% static 'js/reports.js' %}?v=2"></script>
 {% endblock %}

@@ -24,9 +24,7 @@ class OquvchiModelTests(TestCase):
         self.assertNotIn("oylik_tulov", names)
 
     def test_standart_holat_faol(self):
-        o = Oquvchi.objects.create(
-            ism="A", familiya="B", maktab="1", telefon="+998901234567"
-        )
+        o = Oquvchi.objects.create(ism="A", familiya="B", maktab="1", telefon="+998901234567")
         self.assertEqual(o.holat, Oquvchi.Holat.FAOL)
         self.assertFalse(o.is_archived)
         self.assertEqual(str(o), "B A")

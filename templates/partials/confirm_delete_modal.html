@@ -1,8 +1,8 @@
-{# O'chirishni tasdiqlash: faqat POST + CSRF. Tugmaga data-toggle="modal" data-target="#confirmDeleteModal" #}
+{# Amalni tasdiqlash: faqat POST + CSRF. Tugmaga data-toggle="modal" data-target="#confirmDeleteModal" #}
 {# data-action="{% url ... %}" va ixtiyoriy data-title, data-text, data-confirm (tugma matni), data-btn (tugma sinfi) — static/js/app.js to'ldiradi. #}
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" role="dialog"
      aria-labelledby="confirmDeleteTitle" aria-hidden="true">
-  <div class="modal-dialog" role="document">
+  <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <form method="post" id="confirmDeleteForm" action="">
         {% csrf_token %}

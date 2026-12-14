@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
 from apps.billing.models import AuditJurnali, Chiqim, MaoshOperatsiyasi, Tolov
 from apps.core.periods import Period
@@ -110,7 +111,7 @@ class QabulViewTests(BillingViewBase):
         r = self.client.get(self.url())
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.context["kutilgan"], 300000)
-        self.assertContains(r, "Sardor Karimov")
+        self.assertContains(r, "Karimov Sardor")
         self.assertEqual(r.context["form"].initial["summa"], 300000)
 
     def test_chegirma_hisobga_olinadi(self):
@@ -139,7 +140,7 @@ class QabulViewTests(BillingViewBase):
 
     def test_qisman_tolov_ogohlantirish(self):
         r = self.client.post(self.url(), {"davr": "2026-12", "summa": "100000"}, follow=True)
-        self.assertContains(r, "Qisman to'lov")
+        self.assertContains(r, escape("Qisman to'lov"))
 
     def test_takroriy_tolov_xato_va_toliq_sahifa(self):
         self.accept()
@@ -200,8 +201,8 @@ class ChekViewTests(BillingViewBase):
         tolov = self.accept()
         r = self.client.get(reverse("billing:chek", args=[tolov.uuid]))
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "Sardor Karimov")
-        self.assertContains(r, "300 000 so'm")
+        self.assertContains(r, "Karimov Sardor")
+        self.assertContains(r, escape("300 000 so'm"))
         self.assertNotContains(r, "BEKOR QILINGAN")
 
     def test_topilmagan_uuid_404(self):
@@ -499,7 +500,7 @@ class MaoshViewTests(BillingViewBase):
         balances = {o.pk: o.balans_summa for o in r.context["oqituvchilar"]}
         self.assertEqual(balances[self.oqituvchi.pk], 120000)
         self.assertIsNone(balances[other.pk])
-        self.assertContains(r, "120 000 so'm")
+        self.assertContains(r, escape("120 000 so'm"))
 
     def test_bekor_qilingandan_keyin_manfiy_ogohlantirish(self):
         tolov = self.accept()

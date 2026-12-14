@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Django buyruqlar satri yordamchisi."""
+
 import os
 import sys
 

@@ -65,3 +65,16 @@ yoki — eski `maosh` noto'g'ri deb topilsa — tuzatishsiz qoldiring va qarorni
 ## Keyin
 O'quvchilar soni, guruhlar, to'lovlar, chiqimlar va jami summalar hisobotdagi "Solishtirish" jadvalida
 ko'rinadi (hujjatdagi 399 / 2 / 4 / 3 — faqat ma'lumot, haqiqiy tekshiruv eski baza bilan).
+
+## 2026-12-14 holati (reja rejimi haqiqiy eski baza bilan ishga tushirildi)
+- Manba: `Asosiy markaz/markaz/db.sqlite3` (SHA-256 `517222fb…9e994`), hisobot: `tmp/migration/hisobot.md`.
+- Eski ↔ reja: o'quvchilar 399, fanlar 1, o'qituvchilar 1, to'lovlar 4 (960 000 so'm), chiqimlar 3 (200 000 so'm) — mos.
+- **Qaror kutayotgan 2 noaniqlik:** guruh#7 «Matematika 1» (4 o'quvchili, to'lovsiz) uchun
+  `guruh_fan` (eski bazada faqat «Dasturlash» fani bor — yangi bazada «Matematika» fanini yaratib, ID sini berish kerak
+  yoki mavjud fanni tanlash) va `guruh_oqituvchi` (eski bazada bitta o'qituvchi: #1 Shukurullo Soyibov).
+- BIZ-04: #1 eski `maosh` 3 334 000, hisob 568 000, farq 2 766 000 — buxgalter tasdig'i kerak.
+- 188 ta o'quvchining eski telefoni `+998XXXXXXXXX` ko'rinishiga kelmadi (eski qiymat saqlanadi, keyin tahrirlanadi).
+- `--apply` oqimi sinov bazasida tekshirildi (qarorlar: guruh#7 → fan 1, o'qituvchi 1): 399 o'quvchi, 2 guruh,
+  4 to'lov, 3 chiqim, 10 yozilish, ledger yig'indisi 568 000 — barcha solishtiruvlar ✅.
+  Haqiqiy bazaga yuklashdan avval loyihaning ishchi `db.sqlite3` faylini almashtirish/arxivlash kerak
+  (hozirgi fayl qo'lda kiritilgan sinov ma'lumotlari bilan).

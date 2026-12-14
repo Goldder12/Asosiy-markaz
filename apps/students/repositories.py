@@ -1,4 +1,5 @@
 """O'quvchilar uchun ORM so'rovlari (faqat shu yerda)."""
+
 from django.db.models import QuerySet
 
 from apps.core.search import search_queryset

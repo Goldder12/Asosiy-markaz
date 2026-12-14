@@ -88,8 +88,13 @@ class GuruhImporter(BaseImporter):
                     continue
                 plan.creates.append(
                     Guruh(
-                        nomi=data["nomi"], fan=fan, oqituvchi=oqituvchi, daraja=data["daraja"],
-                        narx=data["narx"], kutish=data["kutish"], faol=faol,
+                        nomi=data["nomi"],
+                        fan=fan,
+                        oqituvchi=oqituvchi,
+                        daraja=data["daraja"],
+                        narx=data["narx"],
+                        kutish=data["kutish"],
+                        faol=faol,
                     )  # fmt: skip
                 )
                 continue

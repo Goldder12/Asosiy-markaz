@@ -1,10 +1,12 @@
 """Telefon va foiz validatorlari."""
+
 import re
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 
 _ALLOWED_CHARS = re.compile(r"[^\d\s()+-]")
+PHONE_ERROR = "Telefon raqami +998XXXXXXXXX ko'rinishida bo'lishi kerak."
 
 
 def normalize_phone(value: str) -> str | None:
@@ -25,9 +27,7 @@ def normalize_phone(value: str) -> str | None:
 
 def validate_phone(value: str) -> None:
     if normalize_phone(value) is None:
-        raise ValidationError(
-            "Telefon raqami +998XXXXXXXXX ko'rinishida bo'lishi kerak.", code="invalid_phone"
-        )
+        raise ValidationError(PHONE_ERROR, code="invalid_phone")
 
 
 def validate_percent(value) -> None:

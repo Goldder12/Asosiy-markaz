@@ -1,4 +1,5 @@
 """Soat abstraksiyasi: servislar `timezone.now()` ni o'zi chaqirmaydi (testda almashtiriladi)."""
+
 from __future__ import annotations
 
 from datetime import date, datetime

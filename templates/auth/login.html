@@ -2,22 +2,26 @@
 
 {% block title %}Kirish — Asosiy markaz{% endblock %}
 {% block body_class %}login-page{% endblock %}
-{% block navbar %}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-6 col-lg-4">
-    <div class="card login-card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h4 text-center text-primary mb-4">Asosiy markaz</h1>
+  <div class="col-md-7 col-lg-5 col-xl-4">
+    <div class="card login-card">
+      <div class="card-body">
+        <div class="text-center">
+          <span class="login-brand"><i class="fas fa-graduation-cap"></i></span>
+        </div>
+        <h1 class="h4 login-title text-center">Asosiy markaz</h1>
+        <p class="login-sub text-center">Boshqaruv tizimiga kirish</p>
 
         {% if form.non_field_errors %}
-          <div class="alert alert-danger" role="alert">
-            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          <div class="alert alert-danger d-flex align-items-start" role="alert">
+            <i class="fas fa-exclamation-circle mr-2 mt-1"></i>
+            <div>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
           </div>
         {% endif %}
 
-        <form method="post" action="{% url 'accounts:login' %}">
+        <form method="post" action="{% url 'accounts:login' %}" novalidate>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next }}">
           <div class="form-group">
@@ -28,7 +32,9 @@
             <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
             {{ form.password }}
           </div>
-          <button type="submit" class="btn btn-primary btn-block mt-4">Kirish</button>
+          <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
+            <i class="fas fa-sign-in-alt mr-1"></i>Kirish
+          </button>
         </form>
       </div>
     </div>

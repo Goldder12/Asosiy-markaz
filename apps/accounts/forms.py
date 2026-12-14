@@ -4,7 +4,9 @@ from django.contrib.auth.forms import AuthenticationForm
 
 class LoginForm(AuthenticationForm):
     error_messages = {
-        "invalid_login": "Foydalanuvchi nomi yoki parol noto'g'ri. Harflar registriga e'tibor bering.",
+        "invalid_login": (
+            "Foydalanuvchi nomi yoki parol noto'g'ri. Harflar registriga e'tibor bering."
+        ),
         "inactive": "Bu hisob faol emas.",
     }
 

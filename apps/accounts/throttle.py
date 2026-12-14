@@ -4,6 +4,7 @@ Eslatma: sanagich Django cache'ida saqlanadi. Standart `LocMemCache` har bir jar
 alohida, ya'ni bir nechta gunicorn worker bo'lsa cheklov taxminiy bo'ladi; qat'iy cheklov
 uchun 6-qismda umumiy cache (DB/Redis) ulanadi.
 """
+
 import hashlib
 import math
 import time

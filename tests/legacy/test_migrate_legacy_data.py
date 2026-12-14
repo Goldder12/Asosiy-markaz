@@ -78,7 +78,12 @@ class OqishTests(LegacyTestCase):
         import sqlite3
 
         path = self.dir / "other.sqlite3"
-        sqlite3.connect(path).execute("CREATE TABLE x (id INT)").connection.commit()
+        con = sqlite3.connect(path)
+        try:
+            con.execute("CREATE TABLE x (id INT)")
+            con.commit()
+        finally:
+            con.close()
         with self.assertRaises(m.MigrationError):
             m.read_legacy(path)
 
@@ -115,7 +120,9 @@ class AsosiyReja(LegacyTestCase):
     def test_telefon_normallashadi_yaroqsiz_saqlanadi(self):
         data, plan = self.plan()
         self.assertEqual(plan.oquvchilar[1].telefon, "+998901112255")
-        data.oquvchilar[0] = data.oquvchilar[0].__class__(**{**data.oquvchilar[0].__dict__, "telefon": "abc"})
+        data.oquvchilar[0] = data.oquvchilar[0].__class__(
+            **{**data.oquvchilar[0].__dict__, "telefon": "abc"}
+        )
         plan = m.build_plan(data, RULES, m.Resolutions(), m.Options(TODAY))
         self.assertEqual(plan.oquvchilar[0].telefon, "abc")
         self.assertIn("telefon_yaroqsiz", {i.kod for i in plan.issues.warnings})
@@ -196,7 +203,9 @@ class Noaniqliklar(LegacyTestCase):
         data = m.read_legacy(path)
         plan = m.build_plan(data, RULES, m.Resolutions(), m.Options(TODAY))
         self.assertEqual(self.blocking_codes(plan), {"guruh_oqituvchi"})
-        plan = m.build_plan(data, RULES, m.Resolutions({"guruh_oqituvchi": {"1": 2}}), m.Options(TODAY))
+        plan = m.build_plan(
+            data, RULES, m.Resolutions({"guruh_oqituvchi": {"1": 2}}), m.Options(TODAY)
+        )
         self.assertEqual(plan.guruhlar[0].oqituvchi_id, 2)
 
     def test_oqituvchi_teng_sonli_tolov_blokirovka(self):
@@ -251,10 +260,14 @@ class TakroriyTolov(LegacyTestCase):
     def test_qaror_davrni_ozgartirish(self):
         _, plan = self.plan({"tolov_davr": {"2": "2025-06"}}, tolovlar=self.TOLOVLAR, chiqimlar=[])
         self.assertEqual(plan.issues.blocking, [])
-        self.assertEqual(sorted(t.davr for t in plan.tolovlar), [date(2025, 5, 1), date(2025, 6, 1)])
+        self.assertEqual(
+            sorted(t.davr for t in plan.tolovlar), [date(2025, 5, 1), date(2025, 6, 1)]
+        )
 
     def test_qaror_bekor_qilib_kochirish_balansni_buzmaydi(self):
-        data, plan = self.plan({"tolov_bekor": [2]}, tolovlar=self.TOLOVLAR, chiqimlar=[], maosh=120000)
+        data, plan = self.plan(
+            {"tolov_bekor": [2]}, tolovlar=self.TOLOVLAR, chiqimlar=[], maosh=120000
+        )
         self.assertEqual(plan.issues.blocking, [])
         self.assertEqual(sum(t.bekor for t in plan.tolovlar), 1)
         turlar = [(r.turi, r.tolov_legacy_id, r.summa) for r in plan.ledger]
@@ -275,7 +288,10 @@ class YozilishsizTolov(LegacyTestCase):
         by_pair = {(y.oquvchi_id, y.guruh_id): y for y in plan.yozilishlar}
         self.assertEqual(by_pair[(1, 1)].holat, "faol")
         yopiq = by_pair[(2, 1)]
-        self.assertEqual((yopiq.holat, yopiq.boshlangan, yopiq.tugagan), ("tugagan", date(2025, 5, 7), date(2025, 5, 7)))
+        self.assertEqual(
+            (yopiq.holat, yopiq.boshlangan, yopiq.tugagan),
+            ("tugagan", date(2025, 5, 7), date(2025, 5, 7)),
+        )
         self.assertIn("yozilishsiz_tolov", {i.kod for i in plan.issues.warnings})
 
     def test_tolovsiz_azo_bugungi_sana_bilan(self):
@@ -293,10 +309,20 @@ class HisobotTests(LegacyTestCase):
     def test_hisobot_shaxsiy_malumotsiz(self):
         data, plan = self.plan()
         totals = m.plan_totals(plan)
-        checks = m.build_checks(m.legacy_totals(data), totals, totals.balans, tuzatish_qollandi=False)
+        checks = m.build_checks(
+            m.legacy_totals(data), totals, totals.balans, tuzatish_qollandi=False
+        )
         text = m.render_report(source=self.dir / "db.sqlite3", source_hash="abc", data=data, plan=plan,
                                checks=checks, mode="REJA", started=datetime(2026, 12, 3, tzinfo=UTC))  # fmt: skip
-        for forbidden in ("Valiyev", "Aliyev", "+998901112233", "Chilonzor", "Yunusobod", "5-maktab", "Karim"):
+        for forbidden in (
+            "Valiyev",
+            "Aliyev",
+            "+998901112233",
+            "Chilonzor",
+            "Yunusobod",
+            "5-maktab",
+            "Karim",
+        ):
             self.assertNotIn(forbidden, text)
         self.assertIn("| To'lovlar soni | 2 | 2 | ✅ |", text)
         self.assertIn("Dilshod", text)  # o'qituvchi balansi jadvali buxgalter uchun
@@ -304,7 +330,9 @@ class HisobotTests(LegacyTestCase):
     def test_hujjatdagi_sonlar_faqat_malumot(self):
         data, plan = self.plan()
         totals = m.plan_totals(plan)
-        checks = m.build_checks(m.legacy_totals(data), totals, totals.balans, tuzatish_qollandi=False)
+        checks = m.build_checks(
+            m.legacy_totals(data), totals, totals.balans, tuzatish_qollandi=False
+        )
         info = [c for c in checks if c.nomi.startswith("Hujjatdagi son")]
         self.assertEqual(len(info), 4)
         self.assertTrue(all(not c.majburiy for c in info))  # 399 ≠ 2 — xato emas, ogohlantirish
@@ -314,13 +342,17 @@ class HisobotTests(LegacyTestCase):
         data, plan = self.plan()
         totals = m.plan_totals(plan)
         totals.tolov_summa += 1
-        checks = m.build_checks(m.legacy_totals(data), totals, totals.balans, tuzatish_qollandi=False)
+        checks = m.build_checks(
+            m.legacy_totals(data), totals, totals.balans, tuzatish_qollandi=False
+        )
         self.assertEqual([c.nomi for c in checks if c.failed], ["To'lovlar jami (so'm)"])
 
     def test_balans_ledgerga_mos_emas(self):
         data, plan = self.plan()
         totals = m.plan_totals(plan)
-        checks = m.build_checks(m.legacy_totals(data), totals, {1: Decimal(1)}, tuzatish_qollandi=False)
+        checks = m.build_checks(
+            m.legacy_totals(data), totals, {1: Decimal(1)}, tuzatish_qollandi=False
+        )
         self.assertTrue([c for c in checks if c.failed])
 
 
@@ -331,7 +363,10 @@ class QarorlarFayli(LegacyTestCase):
         with self.assertRaises(m.MigrationError):
             m.Resolutions.load(bad)
         good = self.dir / "g.json"
-        good.write_text(json.dumps({"_yordam": "x", "tolov_bekor": [3], "guruh_fan": {"1": None}}), encoding="utf-8")
+        good.write_text(
+            json.dumps({"_yordam": "x", "tolov_bekor": [3], "guruh_fan": {"1": None}}),
+            encoding="utf-8",
+        )
         res = m.Resolutions.load(good)
         self.assertEqual(res.tolov_bekor(), {3})
         self.assertIsNone(res.value("guruh_fan", 1))  # null — e'tiborga olinmaydi
@@ -344,13 +379,17 @@ class QarorlarFayli(LegacyTestCase):
 
 class CLITests(LegacyTestCase):
     def test_reja_rejimi_chiqish_kodi_va_fayllar(self):
-        path = make_legacy_db(self.dir / "db.sqlite3", fan_guruh=[], tolovlar=[], chiqimlar=[], maosh=0)
+        path = make_legacy_db(
+            self.dir / "db.sqlite3", fan_guruh=[], tolovlar=[], chiqimlar=[], maosh=0
+        )
         # fanni ikkitaga bog'lab noaniqlik hosil qilamiz
         import sqlite3
 
         con = sqlite3.connect(path)
         con.execute("INSERT INTO appone_fan VALUES (2, 'Fizika')")
-        con.executemany("INSERT INTO appone_fan_guruh (fan_id, guruh_id) VALUES (?,?)", [(1, 1), (2, 1)])
+        con.executemany(
+            "INSERT INTO appone_fan_guruh (fan_id, guruh_id) VALUES (?,?)", [(1, 1), (2, 1)]
+        )
         con.commit()
         con.close()
         hisobot, shablon = self.dir / "h.md", self.dir / "s.json"
