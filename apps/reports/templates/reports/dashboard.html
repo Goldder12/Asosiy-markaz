@@ -10,8 +10,8 @@
     <div class="page-sub" data-live-slot="title">{{ dan }} — {{ gacha }}</div>
   </div>
   <div class="page-actions">
-    <a href="{% url 'exchange:export' 'statistika' %}?dan_oy={{ dan.yil }}-{{ dan.oy|stringformat:'02d' }}&gacha_oy={{ gacha.yil }}-{{ gacha.oy|stringformat:'02d' }}" class="btn btn-outline-secondary btn-sm" data-live-slot="export-link"><i class="fas fa-file-excel mr-1"></i>Statistika (Excel)</a>
-    <a href="{% url 'billing:qarzdorlik' %}" class="btn btn-outline-danger btn-sm"><i class="fas fa-exclamation-circle mr-1"></i>Qarzdorlik</a>
+    <a href="{% url 'exchange:export' 'statistika' %}?dan_oy={{ dan.yil }}-{{ dan.oy|stringformat:'02d' }}&gacha_oy={{ gacha.yil }}-{{ gacha.oy|stringformat:'02d' }}" class="btn btn-outline-secondary btn-sm" data-live-slot="export-link">{% icon "file-spreadsheet" "mr-1" %}Statistika (Excel)</a>
+    <a href="{% url 'billing:qarzdorlik' %}" class="btn btn-outline-danger btn-sm">{% icon "circle-alert" "mr-1" %}Qarzdorlik</a>
   </div>
 </div>
 
@@ -36,7 +36,7 @@
 <div class="row">
   <div class="col-sm-6 col-xl-3 mb-3">
     <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-chart-line"></i></span>
+      <span class="stat-icon">{% icon "chart-line" %}</span>
       <div class="stat-info">
         <div class="stat-label">Tushum (tanlangan oraliq)</div>
         <div class="stat-value">{{ d.jami.jami|som }}</div>
@@ -46,7 +46,7 @@
   </div>
   <div class="col-sm-6 col-xl-3 mb-3">
     <div class="stat-card">
-      <span class="stat-icon is-green"><i class="fas fa-calendar-check"></i></span>
+      <span class="stat-icon is-green">{% icon "calendar-check" %}</span>
       <div class="stat-info">
         <div class="stat-label">Bugungi tushum</div>
         <div class="stat-value">{{ d.bugun.jami|som }}</div>
@@ -56,7 +56,7 @@
   </div>
   <div class="col-sm-6 col-xl-3 mb-3">
     <div class="stat-card">
-      <span class="stat-icon is-amber"><i class="fas fa-wallet"></i></span>
+      <span class="stat-icon is-amber">{% icon "wallet" %}</span>
       <div class="stat-info">
         <div class="stat-label">{{ gacha }}: kutilgan</div>
         <div class="stat-value">{{ d.qarz.kutilgan|som }}</div>
@@ -66,7 +66,7 @@
   </div>
   <div class="col-sm-6 col-xl-3 mb-3">
     <div class="stat-card">
-      <span class="stat-icon is-red"><i class="fas fa-exclamation-triangle"></i></span>
+      <span class="stat-icon is-red">{% icon "triangle-alert" %}</span>
       <div class="stat-info">
         <div class="stat-label">{{ gacha }}: qarzdorlik</div>
         <div class="stat-value text-debt">{{ d.qarz.qarz|som }}</div>
@@ -80,25 +80,25 @@
   <div class="row">
     <div class="col-lg-8 mb-3">
       <div class="card h-100">
-        <div class="card-header"><i class="fas fa-chart-bar mr-2 text-muted"></i>Oylik tushum</div>
+        <div class="card-header">{% icon "chart-column" "mr-2 text-muted" %}Oylik tushum</div>
         <div class="card-body"><div class="chart-box" data-chart="oylik" data-key="tushum" data-type="bar"></div></div>
       </div>
     </div>
     <div class="col-lg-4 mb-3">
       <div class="card h-100">
-        <div class="card-header"><i class="fas fa-chart-pie mr-2 text-muted"></i>Fan bo'yicha tushum</div>
+        <div class="card-header">{% icon "chart-pie" "mr-2 text-muted" %}Fan bo'yicha tushum</div>
         <div class="card-body"><div class="chart-box" data-chart="fan" data-key="tushum" data-type="doughnut"></div></div>
       </div>
     </div>
     <div class="col-lg-6 mb-3">
       <div class="card h-100">
-        <div class="card-header"><i class="fas fa-layer-group mr-2 text-muted"></i>Guruhlar bo'yicha tushum (eng yuqori 10)</div>
+        <div class="card-header">{% icon "layers" "mr-2 text-muted" %}Guruhlar bo'yicha tushum (eng yuqori 10)</div>
         <div class="card-body"><div class="chart-box" data-chart="guruh" data-key="tushum" data-type="bar"></div></div>
       </div>
     </div>
     <div class="col-lg-6 mb-3">
       <div class="card h-100">
-        <div class="card-header"><i class="fas fa-exclamation-circle mr-2 text-muted"></i>Qarzdorlik: guruhlar ({{ gacha }})</div>
+        <div class="card-header">{% icon "circle-alert" "mr-2 text-muted" %}Qarzdorlik: guruhlar ({{ gacha }})</div>
         <div class="card-body"><div class="chart-box" data-chart="qarz" data-key="qarz" data-type="bar"></div></div>
       </div>
     </div>
@@ -107,7 +107,7 @@
 </div>
 
 <div class="card mb-3">
-  <div class="card-header"><i class="fas fa-table mr-2 text-muted"></i>Oylik tushum (jadval)</div>
+  <div class="card-header">{% icon "table-2" "mr-2 text-muted" %}Oylik tushum (jadval)</div>
   <div class="table-responsive">
     <table class="table table-hover table-sm mb-0">
       <thead class="thead-light">
@@ -127,7 +127,7 @@
 </div>
 
 <div class="card mb-3">
-  <div class="card-header"><i class="fas fa-users mr-2 text-muted"></i>Guruh to'liqligi — {{ gacha }}</div>
+  <div class="card-header">{% icon "users" "mr-2 text-muted" %}Guruh to'liqligi — {{ gacha }}</div>
   <div class="table-responsive">
     <table class="table table-hover table-sm mb-0">
       <thead class="thead-light">

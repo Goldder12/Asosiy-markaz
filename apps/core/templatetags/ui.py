@@ -1,14 +1,49 @@
 """Shablonlar uchun umumiy filtrlar."""
 
+import re
 from decimal import InvalidOperation
+from functools import lru_cache
+from pathlib import Path
 
 from django import template
+from django.conf import settings
+from django.utils.safestring import mark_safe
 
 from apps.core.money import format_som
 from apps.core.periods import OY_NOMLARI
 from apps.core.permissions import Role, has_role, user_role
 
 register = template.Library()
+
+# Lucide (ISC) ikonkalari — lokal SVG fayllar (`static/vendor/lucide/icons/`).
+ICON_DIR = Path(settings.BASE_DIR) / "static" / "vendor" / "lucide" / "icons"
+_ICON_NAME = re.compile(r"[a-z0-9-]+")
+_ICON_INNER = re.compile(r"<svg[^>]*>(.*)</svg>", re.S)
+
+
+@lru_cache(maxsize=256)
+def _icon_inner(name: str) -> str | None:
+    if not _ICON_NAME.fullmatch(name):
+        return None
+    path = ICON_DIR / f"{name}.svg"
+    if not path.is_file():
+        return None
+    match = _ICON_INNER.search(path.read_text(encoding="utf-8"))
+    return match.group(1).strip() if match else None
+
+
+@register.simple_tag
+def icon(name: str, extra: str = "") -> str:
+    """`{% icon "users" "mr-1" %}` — chiziqli (Lucide) SVG ikonka, rangni `currentColor` oladi."""
+    inner = _icon_inner(name)
+    if inner is None:
+        return ""
+    classes = f"icon icon-{name} {extra}".strip()
+    return mark_safe(
+        f'<svg class="{classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
+        f'focusable="false">{inner}</svg>'
+    )
 
 
 @register.filter

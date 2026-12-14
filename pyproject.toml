@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = ["migrations"]
+extend-exclude = ["migrations", "legacy"]
 
 [tool.ruff.lint]
 # F403/F405 — `import *` taqiqlanadi (F)

@@ -8,7 +8,7 @@
   <h1 class="h3 mb-2 mb-md-0">O'qituvchilar <small class="text-muted" data-live-slot="count">({{ page_obj.paginator.count }})</small></h1>
   {% if can_edit %}
     <a href="{% url 'teachers:create' %}" class="btn btn-primary">
-      <i class="fas fa-plus mr-1"></i>Yangi o'qituvchi
+      {% icon "plus" "mr-1" %}Yangi o'qituvchi
     </a>
   {% endif %}
 </div>
@@ -68,7 +68,7 @@
             {% if can_edit %}
               <td class="text-right text-nowrap">
                 <a href="{% url 'teachers:update' o.pk %}" class="btn btn-sm btn-outline-primary" title="Tahrirlash">
-                  <i class="fas fa-edit"></i>
+                  {% icon "square-pen" %}
                 </a>
                 {% if o.faol %}
                   <button type="button" class="btn btn-sm btn-outline-warning" title="Arxivlash"
@@ -77,13 +77,13 @@
                           data-title="Arxivlashni tasdiqlang"
                           data-text="{{ o.ism }} arxivga o'tkaziladi. Keyinroq arxivdan qaytarish mumkin."
                           data-confirm="Ha, arxivlash" data-btn="btn-warning">
-                    <i class="fas fa-archive"></i>
+                    {% icon "archive" %}
                   </button>
                 {% else %}
                   <form method="post" action="{% url 'teachers:restore' o.pk %}" class="d-inline">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-outline-success" title="Arxivdan qaytarish">
-                      <i class="fas fa-undo"></i>
+                      {% icon "undo-2" %}
                     </button>
                   </form>
                 {% endif %}

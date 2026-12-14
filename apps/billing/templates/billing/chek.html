@@ -6,7 +6,7 @@
 {% block content %}
 <div class="no-print text-center mb-3">
   <a href="{% url 'billing:list' %}" class="btn btn-outline-secondary btn-sm">Ro'yxatga qaytish</a>
-  <button type="button" class="btn btn-primary btn-sm" data-ui="print"><i class="fas fa-print mr-1"></i>Chop etish</button>
+  <button type="button" class="btn btn-primary btn-sm" data-ui="print">{% icon "printer" "mr-1" %}Chop etish</button>
 </div>
 <div class="chek">
   <h1 class="h5 text-center mb-0">{{ markaz.nomi }}</h1>

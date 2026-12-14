@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Server xatosi — 500{% endblock %}
 {% block content %}
 <div class="text-center py-5">
   <div class="error-code is-danger">500</div>
   <p class="lead">Serverda kutilmagan xatolik yuz berdi.</p>
   <p class="text-muted">Xato qayd etildi. Birozdan keyin qayta urinib ko'ring.</p>
-  <a class="btn btn-primary" href="{% url 'core:home' %}"><i class="fas fa-home mr-1"></i>Bosh sahifaga qaytish</a>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">{% icon "house" "mr-1" %}Bosh sahifaga qaytish</a>
 </div>
 {% endblock %}

@@ -1,7 +1,8 @@
+{% load ui %}
 {% if messages %}
   {% for message in messages %}
     <div class="alert alert-{{ message.level_tag|default:'info' }} alert-dismissible fade show d-flex align-items-start" role="alert">
-      <i class="fas {% if message.level_tag == 'success' %}fa-check-circle text-paid{% elif message.level_tag == 'danger' %}fa-exclamation-circle text-debt{% elif message.level_tag == 'warning' %}fa-exclamation-triangle text-pending{% else %}fa-info-circle{% endif %} mr-2 mt-1"></i>
+      {% if message.level_tag == 'success' %}{% icon "circle-check" "mr-2 mt-1 text-paid" %}{% elif message.level_tag == 'danger' %}{% icon "circle-alert" "mr-2 mt-1 text-debt" %}{% elif message.level_tag == 'warning' %}{% icon "triangle-alert" "mr-2 mt-1 text-pending" %}{% else %}{% icon "info" "mr-2 mt-1" %}{% endif %}
       <div class="flex-grow-1">{{ message }}</div>
       <button type="button" class="close" data-dismiss="alert" aria-label="Yopish">
         <span aria-hidden="true">&times;</span>

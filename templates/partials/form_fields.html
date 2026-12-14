@@ -1,7 +1,8 @@
+{% load ui %}
 {# Forma maydonlari. Talab: forma BootstrapFormMixin dan (apps/core/forms.py). #}
 {% if form.non_field_errors %}
   <div class="alert alert-danger d-flex align-items-start" role="alert">
-    <i class="fas fa-exclamation-circle mr-2 mt-1"></i>
+    {% icon "circle-alert" "mr-2 mt-1" %}
     <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
   </div>
 {% endif %}

@@ -1,7 +1,7 @@
 {% load ui billing_tags exchange_tags %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'core:home' %}"><i class="fas fa-graduation-cap mr-2"></i>Asosiy markaz</a>
+    <a class="navbar-brand" href="{% url 'core:home' %}">{% icon "graduation-cap" "mr-2" %}Asosiy markaz</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNavbar"
             aria-controls="mainNavbar" aria-expanded="false" aria-label="Menyuni ochish">
       <span class="navbar-toggler-icon"></span>
@@ -45,13 +45,13 @@
         {% endif %}
       </ul>
       <span class="navbar-text mr-3">
-        <i class="fas fa-user mr-1"></i>{{ user.get_username }}
+        {% icon "user-round" "mr-1" %}{{ user.get_username }}
         <span class="badge badge-light ml-1">{{ user|rol_nomi }}</span>
       </span>
       <form method="post" action="{% url 'accounts:logout' %}" class="form-inline">
         {% csrf_token %}
         <button type="submit" class="btn btn-outline-light btn-sm">
-          <i class="fas fa-sign-out-alt mr-1"></i>Chiqish
+          {% icon "log-out" "mr-1" %}Chiqish
         </button>
       </form>
     </div>

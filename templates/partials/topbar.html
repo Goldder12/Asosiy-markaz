@@ -3,7 +3,7 @@
   <div class="topbar-left">
     <button type="button" class="topbar-toggle" data-sidebar-toggle
             aria-controls="appSidebar" aria-expanded="false" aria-label="Menyuni ochish">
-      <i class="fas fa-bars"></i>
+      {% icon "menu" %}
     </button>
     <div class="topbar-title">{% section_title %}</div>
   </div>
@@ -11,12 +11,12 @@
     <div class="dropdown user-menu">
       <button class="user-menu-btn" type="button" id="userMenu" data-toggle="dropdown"
               aria-haspopup="true" aria-expanded="false">
-        <span class="user-avatar"><i class="fas fa-user"></i></span>
+        <span class="user-avatar">{% icon "user-round" %}</span>
         <span class="user-meta d-none d-sm-flex">
           <span class="user-name">{{ user.get_username }}</span>
           <span class="user-role">{{ user|rol_nomi }}</span>
         </span>
-        <i class="fas fa-chevron-down d-none d-sm-inline small text-muted"></i>
+        {% icon "chevron-down" "d-none d-sm-inline small text-muted" %}
       </button>
       <div class="dropdown-menu dropdown-menu-right user-dropdown" aria-labelledby="userMenu">
         <div class="user-dropdown-head">
@@ -27,7 +27,7 @@
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
           <button type="submit" class="btn btn-outline-danger btn-sm btn-block">
-            <i class="fas fa-sign-out-alt mr-1"></i>Chiqish
+            {% icon "log-out" "mr-1" %}Chiqish
           </button>
         </form>
       </div>

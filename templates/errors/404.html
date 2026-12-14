@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Sahifa topilmadi — 404{% endblock %}
 {% block content %}
 <div class="text-center py-5">
   <div class="error-code is-danger">404</div>
   <p class="lead">Kechirasiz, siz qidirgan sahifa topilmadi yoki mavjud emas.</p>
   <button type="button" class="btn btn-secondary mr-2" data-ui="back">
-    <i class="fas fa-arrow-left mr-1"></i>Oldingi sahifa
+    {% icon "arrow-left" "mr-1" %}Oldingi sahifa
   </button>
-  <a class="btn btn-primary" href="{% url 'core:home' %}"><i class="fas fa-home mr-1"></i>Bosh sahifa</a>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">{% icon "house" "mr-1" %}Bosh sahifa</a>
 </div>
 {% endblock %}

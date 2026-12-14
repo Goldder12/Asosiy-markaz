@@ -30,7 +30,7 @@
           <form method="post" novalidate>
             {% csrf_token %}
             {% include "partials/form_fields.html" %}
-            <button type="submit" class="btn btn-success"><i class="fas fa-check mr-1"></i>To'lovni qabul qilish</button>
+            <button type="submit" class="btn btn-success">{% icon "check" "mr-1" %}To'lovni qabul qilish</button>
           </form>
         </div>
       </div>
@@ -54,7 +54,7 @@
                 <td class="text-right text-nowrap">{{ t.summa|som }}</td>
                 <td>{{ t.tolangan_vaqt|date:"d.m.Y H:i" }}</td>
                 <td>{% if t.is_cancelled %}<span class="badge badge-secondary">Bekor qilingan</span>{% else %}<span class="badge badge-success">Amalda</span>{% endif %}</td>
-                <td class="text-right"><a href="{% url 'billing:chek' t.uuid %}" class="btn btn-sm btn-outline-secondary" title="Chek"><i class="fas fa-receipt"></i></a></td>
+                <td class="text-right"><a href="{% url 'billing:chek' t.uuid %}" class="btn btn-sm btn-outline-secondary" title="Chek">{% icon "receipt" %}</a></td>
               </tr>
             {% empty %}
               <tr><td colspan="5" class="text-center text-muted py-3">Hali to'lov yo'q.</td></tr>

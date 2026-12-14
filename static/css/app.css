@@ -49,6 +49,26 @@ a { color: var(--indigo); }
 a:hover { color: var(--indigo-dark); }
 hr { border-top-color: var(--border); }
 
+/* ---------- Ikonalar (Lucide SVG) ----------------------------------------- */
+.icon {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.btn .icon { width: 1.05em; height: 1.05em; stroke-width: 2; }
+.btn-sm .icon { width: 1.05em; height: 1.05em; }
+.alert .icon { width: 1.1em; height: 1.1em; }
+.stat-icon .icon { width: 22px; height: 22px; stroke-width: 1.9; }
+.sidebar-brand-link .icon { width: 20px; height: 20px; }
+.sidebar-link .icon { width: 18px; height: 18px; stroke-width: 1.9; opacity: 0.85; }
+.sidebar-link.active .icon { opacity: 1; }
+.topbar-toggle .icon { width: 20px; height: 20px; }
+.user-avatar .icon { width: 18px; height: 18px; stroke-width: 2; }
+.user-menu-btn > .icon { width: 14px; height: 14px; opacity: 0.7; }
+
 /* ---------- App qobig'i (sidebar + topbar + kontent) --------------------- */
 .app-shell { min-height: 100vh; }
 
@@ -147,13 +167,6 @@ hr { border-top-color: var(--border); }
   line-height: 1.25;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-.sidebar-link i {
-  width: 1.25rem;
-  text-align: center;
-  font-size: 0.95rem;
-  opacity: 0.85;
-  flex: 0 0 1.25rem;
-}
 .sidebar-link:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
@@ -164,7 +177,6 @@ hr { border-top-color: var(--border); }
   color: #fff;
   box-shadow: 0 6px 16px rgba(67, 86, 224, 0.35);
 }
-.sidebar-link.active i { opacity: 1; }
 
 .sidebar-foot {
   padding: 1rem 1.25rem;

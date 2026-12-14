@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 
 {% block title %}Fanlar — Asosiy markaz{% endblock %}
 
@@ -7,7 +8,7 @@
   <h1 class="h3 mb-2 mb-md-0">Fanlar <small class="text-muted" data-live-slot="count">({{ page_obj.paginator.count }})</small></h1>
   {% if can_edit %}
     <a href="{% url 'courses:fan_create' %}" class="btn btn-primary">
-      <i class="fas fa-plus mr-1"></i>Yangi fan
+      {% icon "plus" "mr-1" %}Yangi fan
     </a>
   {% endif %}
 </div>
@@ -49,11 +50,11 @@
             {% if can_edit %}
               <td class="text-right text-nowrap">
                 <a href="{% url 'courses:fan_update' f.pk %}" class="btn btn-sm btn-outline-primary" title="Tahrirlash">
-                  <i class="fas fa-edit"></i>
+                  {% icon "square-pen" %}
                 </a>
                 {% if f.guruhlar_soni %}
                   <span class="d-inline-block" title="Guruhlari bor fanni o'chirib bo'lmaydi">
-                    <button type="button" class="btn btn-sm btn-outline-danger" disabled><i class="fas fa-trash"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" disabled>{% icon "trash-2" %}</button>
                   </span>
                 {% else %}
                   <button type="button" class="btn btn-sm btn-outline-danger" title="O'chirish"
@@ -62,7 +63,7 @@
                           data-title="Fanni o'chirishni tasdiqlang"
                           data-text="«{{ f.nomi }}» fani o'chiriladi. Bu amalni qaytarib bo'lmaydi."
                           data-confirm="Ha, o'chirish" data-btn="btn-danger">
-                    <i class="fas fa-trash"></i>
+                    {% icon "trash-2" %}
                   </button>
                 {% endif %}
               </td>

@@ -66,7 +66,7 @@
             <td class="text-right text-nowrap {% if r.qarz %}text-danger font-weight-bold{% endif %}">{{ r.qarz|som }}</td>
             {% if can_pay %}
               <td class="text-right">
-                <a href="{% url 'billing:qabul' r.yozilish.pk %}?davr={{ davr.yil }}-{{ davr.oy|stringformat:'02d' }}" class="btn btn-sm btn-success" title="To'lov qabul qilish"><i class="fas fa-money-bill-wave"></i></a>
+                <a href="{% url 'billing:qabul' r.yozilish.pk %}?davr={{ davr.yil }}-{{ davr.oy|stringformat:'02d' }}" class="btn btn-sm btn-success" title="To'lov qabul qilish">{% icon "banknote" %}</a>
               </td>
             {% endif %}
           </tr>

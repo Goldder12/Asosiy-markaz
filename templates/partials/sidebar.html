@@ -2,7 +2,7 @@
 <aside class="sidebar" id="appSidebar" aria-label="Asosiy menyu">
   <div class="sidebar-brand">
     <a class="sidebar-brand-link" href="{% url 'core:home' %}">
-      <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+      <span class="brand-icon">{% icon "graduation-cap" %}</span>
       <span>Asosiy markaz</span>
     </a>
   </div>
@@ -10,45 +10,45 @@
   <nav class="sidebar-nav">
     <div class="sidebar-section">Asosiy</div>
     <a class="sidebar-link {% nav_active 'core' %}" href="{% url 'core:home' %}">
-      <i class="fas fa-th-large"></i><span>Bosh sahifa</span>
+      {% icon "layout-dashboard" %}<span>Bosh sahifa</span>
     </a>
     {% if user|can_view_billing %}
     <a class="sidebar-link {% if request.resolver_match.namespace == 'reports' %}active{% endif %}" href="{% url 'reports:dashboard' %}">
-      <i class="fas fa-chart-pie"></i><span>Hisobotlar</span>
+      {% icon "chart-pie" %}<span>Hisobotlar</span>
     </a>
     {% endif %}
 
     <div class="sidebar-section">O'quv jarayoni</div>
     <a class="sidebar-link {% nav_active 'students' %}" href="{% url 'students:list' %}">
-      <i class="fas fa-user-graduate"></i><span>O'quvchilar</span>
+      {% icon "graduation-cap" %}<span>O'quvchilar</span>
     </a>
     <a class="sidebar-link {% nav_active 'teachers' %}" href="{% url 'teachers:list' %}">
-      <i class="fas fa-chalkboard-teacher"></i><span>O'qituvchilar</span>
+      {% icon "presentation" %}<span>O'qituvchilar</span>
     </a>
     <a class="sidebar-link {% if request.resolver_match.url_name == 'guruh_list' or request.resolver_match.url_name == 'guruh_create' or request.resolver_match.url_name == 'guruh_detail' or request.resolver_match.url_name == 'guruh_update' or request.resolver_match.url_name == 'oquvchilar' %}active{% endif %}" href="{% url 'courses:guruh_list' %}">
-      <i class="fas fa-users"></i><span>Guruhlar</span>
+      {% icon "users" %}<span>Guruhlar</span>
     </a>
     <a class="sidebar-link {% if request.resolver_match.url_name == 'fan_list' or request.resolver_match.url_name == 'fan_create' or request.resolver_match.url_name == 'fan_update' %}active{% endif %}" href="{% url 'courses:fan_list' %}">
-      <i class="fas fa-book-open"></i><span>Fanlar</span>
+      {% icon "book-open" %}<span>Fanlar</span>
     </a>
 
     {% if user|can_view_billing %}
     <div class="sidebar-section">Moliya</div>
     <a class="sidebar-link {% if request.resolver_match.url_name == 'list' or request.resolver_match.url_name == 'qabul' or request.resolver_match.url_name == 'chek' %}active{% endif %}" href="{% url 'billing:list' %}">
-      <i class="fas fa-credit-card"></i><span>To'lovlar</span>
+      {% icon "credit-card" %}<span>To'lovlar</span>
     </a>
     <a class="sidebar-link {% if request.resolver_match.url_name == 'qarzdorlik' %}active{% endif %}" href="{% url 'billing:qarzdorlik' %}">
-      <i class="fas fa-exclamation-circle"></i><span>Qarzdorlik</span>
+      {% icon "circle-alert" %}<span>Qarzdorlik</span>
     </a>
     <a class="sidebar-link {% if request.resolver_match.url_name == 'maosh_list' or request.resolver_match.url_name == 'payout' %}active{% endif %}" href="{% url 'billing:maosh_list' %}">
-      <i class="fas fa-money-check-alt"></i><span>O'qituvchilar maoshi</span>
+      {% icon "wallet" %}<span>O'qituvchilar maoshi</span>
     </a>
     {% endif %}
 
     {% if user|can_use_exchange %}
     <div class="sidebar-section">Tizim</div>
     <a class="sidebar-link {% nav_active 'exchange' %}" href="{% url 'exchange:index' %}">
-      <i class="fas fa-exchange-alt"></i><span>Import / Eksport</span>
+      {% icon "arrow-left-right" %}<span>Import / Eksport</span>
     </a>
     {% endif %}
   </nav>

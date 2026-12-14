@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 
 {% block title %}Kirish — Asosiy markaz{% endblock %}
 {% block body_class %}login-page{% endblock %}
@@ -9,14 +10,14 @@
     <div class="card login-card">
       <div class="card-body">
         <div class="text-center">
-          <span class="login-brand"><i class="fas fa-graduation-cap"></i></span>
+          <span class="login-brand">{% icon "graduation-cap" %}</span>
         </div>
         <h1 class="h4 login-title text-center">Asosiy markaz</h1>
         <p class="login-sub text-center">Boshqaruv tizimiga kirish</p>
 
         {% if form.non_field_errors %}
           <div class="alert alert-danger d-flex align-items-start" role="alert">
-            <i class="fas fa-exclamation-circle mr-2 mt-1"></i>
+            {% icon "circle-alert" "mr-2 mt-1" %}
             <div>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
           </div>
         {% endif %}
@@ -33,7 +34,7 @@
             {{ form.password }}
           </div>
           <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
-            <i class="fas fa-sign-in-alt mr-1"></i>Kirish
+            {% icon "log-in" "mr-1" %}Kirish
           </button>
         </form>
       </div>

@@ -13,10 +13,10 @@
   <div>
     <a href="{% url 'courses:guruh_list' %}" class="btn btn-outline-secondary">Guruhlar</a>
     {% if can_edit %}
-      <a href="{% url 'courses:guruh_update' guruh.pk %}" class="btn btn-outline-primary"><i class="fas fa-edit mr-1"></i>Tahrirlash</a>
+      <a href="{% url 'courses:guruh_update' guruh.pk %}" class="btn btn-outline-primary">{% icon "square-pen" "mr-1" %}Tahrirlash</a>
     {% endif %}
     {% if can_enroll and guruh.faol %}
-      <a href="{% url 'courses:oquvchilar' guruh.pk %}" class="btn btn-primary"><i class="fas fa-user-plus mr-1"></i>O'quvchi qo'shish</a>
+      <a href="{% url 'courses:oquvchilar' guruh.pk %}" class="btn btn-primary">{% icon "user-round-plus" "mr-1" %}O'quvchi qo'shish</a>
     {% endif %}
   </div>
 </div>
@@ -97,7 +97,7 @@
               <td class="text-right text-nowrap">
                 {% if y.holat == "faol" and user|can_pay %}
                   <a href="{% url 'billing:qabul' y.pk %}" class="btn btn-sm btn-success" title="To'lov qabul qilish">
-                    <i class="fas fa-money-bill-wave"></i>
+                    {% icon "banknote" %}
                   </a>
                 {% endif %}
                 {% if y.holat != "tugagan" %}
@@ -107,7 +107,7 @@
                       <input type="number" name="chegirma" value="{{ y.chegirma }}" min="0" max="100" step="0.01"
                              class="form-control form-control-sm mr-1" style="width: 5.5rem" aria-label="Chegirma (%)">
                       <button type="submit" class="btn btn-sm btn-outline-secondary" title="Chegirmani saqlash">
-                        <i class="fas fa-percent"></i>
+                        {% icon "percent" %}
                       </button>
                     </form>
                   {% endif %}
@@ -116,14 +116,14 @@
                       <form method="post" action="{% url 'courses:yozilish_pause' guruh.pk y.pk %}" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-sm btn-outline-warning" title="To'xtatish">
-                          <i class="fas fa-pause"></i>
+                          {% icon "pause" %}
                         </button>
                       </form>
                     {% else %}
                       <form method="post" action="{% url 'courses:yozilish_resume' guruh.pk y.pk %}" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-sm btn-outline-success" title="Davom ettirish">
-                          <i class="fas fa-play"></i>
+                          {% icon "play" %}
                         </button>
                       </form>
                     {% endif %}
@@ -133,7 +133,7 @@
                             data-title="Guruhdan chiqarishni tasdiqlang"
                             data-text="{{ y.oquvchi.full_name }} guruhdan chiqariladi (yozilish tugatiladi). Tarix saqlanadi."
                             data-confirm="Ha, chiqarish" data-btn="btn-danger">
-                      <i class="fas fa-user-minus"></i>
+                      {% icon "user-round-minus" %}
                     </button>
                   {% endif %}
                 {% endif %}

@@ -27,7 +27,7 @@
         <form method="post" novalidate>
           {% csrf_token %}
           {% include "partials/form_fields.html" %}
-          <button type="submit" class="btn btn-primary"><i class="fas fa-money-bill-wave mr-1"></i>To'lash</button>
+          <button type="submit" class="btn btn-primary">{% icon "banknote" "mr-1" %}To'lash</button>
           <div class="small text-muted mt-2">Qoldiqdan ortiq to'lab bo'lmaydi.</div>
         </form>
       </div>
