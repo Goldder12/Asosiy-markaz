@@ -1,12 +1,16 @@
 {% load ui %}
 {% if messages %}
+<div class="app-toast-stack{% if user.is_authenticated %} app-toast-stack--app{% endif %}" id="toastStack">
   {% for message in messages %}
-    <div class="alert alert-{{ message.level_tag|default:'info' }} alert-dismissible fade show d-flex align-items-start" role="alert">
-      {% if message.level_tag == 'success' %}{% icon "circle-check" "mr-2 mt-1 text-paid" %}{% elif message.level_tag == 'danger' %}{% icon "circle-alert" "mr-2 mt-1 text-debt" %}{% elif message.level_tag == 'warning' %}{% icon "triangle-alert" "mr-2 mt-1 text-pending" %}{% else %}{% icon "info" "mr-2 mt-1" %}{% endif %}
-      <div class="flex-grow-1">{{ message }}</div>
-      <button type="button" class="close" data-dismiss="alert" aria-label="Yopish">
-        <span aria-hidden="true">&times;</span>
-      </button>
+    {% with tag=message.level_tag|default:"info" %}
+    <div class="app-toast app-toast-{{ tag }}" data-toast role="{% if tag == 'danger' or tag == 'error' %}alert{% else %}status{% endif %}" aria-live="{% if tag == 'danger' or tag == 'error' %}assertive{% else %}polite{% endif %}">
+      <span class="app-toast-icon">
+        {% if tag == "success" %}{% icon "circle-check" %}{% elif tag == "danger" or tag == "error" %}{% icon "circle-alert" %}{% elif tag == "warning" %}{% icon "triangle-alert" %}{% else %}{% icon "info" %}{% endif %}
+      </span>
+      <div class="app-toast-body">{{ message }}</div>
+      <button type="button" class="app-toast-close" data-toast-close aria-label="Yopish">&times;</button>
     </div>
+    {% endwith %}
   {% endfor %}
+</div>
 {% endif %}

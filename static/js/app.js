@@ -60,9 +60,67 @@ $(function () {
     }
   });
 
+  // Toast xabarlar (Django messages): 20 s dan keyin o'zi yopiladi
+  initToasts();
+
   // Real-time filtrlash: tugmasiz, yozish/tanlash zahoti serverdan natija yangilanadi
   initLiveFilters();
 });
+
+/* Toast xabarlar: slide-in (o'ngdan), 20 s avtoyopilish, X — darhol chiqish animatsiyasi.
+   Har bir toast'ning o'z taymeri bor; chiqishdan keyin DOM'dan olib tashlanadi. */
+function initToasts() {
+  var AUTOCLOSE_MS = 20000;
+  var LEAVE_FALLBACK_MS = 500;
+  var stack = document.getElementById('toastStack');
+  if (!stack) {
+    return;
+  }
+
+  stack.querySelectorAll('[data-toast]').forEach(function (toast) {
+    if (toast.dataset.toastBound) {
+      return;
+    }
+    toast.dataset.toastBound = '1';
+    var timer = null;
+    var leaving = false;
+
+    function dismiss() {
+      if (leaving) {
+        return;
+      }
+      leaving = true;
+      window.clearTimeout(timer);
+      toast.classList.remove('is-visible');
+      toast.classList.add('is-leaving');
+      var removed = false;
+      function removeToast() {
+        if (removed) {
+          return;
+        }
+        removed = true;
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast);
+        }
+      }
+      toast.addEventListener('transitionend', removeToast, { once: true });
+      window.setTimeout(removeToast, LEAVE_FALLBACK_MS);
+    }
+
+    var closeBtn = toast.querySelector('[data-toast-close]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', dismiss);
+    }
+
+    // Kirayotgan animatsiya uchun class keyingi kadrda qo'shiladi
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        toast.classList.add('is-visible');
+      });
+    });
+    timer = window.setTimeout(dismiss, AUTOCLOSE_MS);
+  });
+}
 
 function initLiveFilters() {
   var forms = document.querySelectorAll('form[data-live-filter]');
