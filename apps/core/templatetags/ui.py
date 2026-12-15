@@ -86,6 +86,16 @@ def nav_active(context, namespace):
     return "active" if match and match.namespace == namespace else ""
 
 
+@register.simple_tag(takes_context=True)
+def nav_active_urls(context, namespace, url_names):
+    """Joriy URL aynan shu namespace va url_name'lardan biri bo'lsa 'active'."""
+    match = getattr(context.get("request"), "resolver_match", None)
+    if not match or match.namespace != namespace:
+        return ""
+    names = [name.strip() for name in url_names.split(",") if name.strip()]
+    return "active" if match.url_name in names else ""
+
+
 # Topbar sarlavhasi: joriy sahifa bo'limi (faqat ko'rinish uchun).
 _SECTION_TITLES = {
     ("core", "home"): "Bosh sahifa",

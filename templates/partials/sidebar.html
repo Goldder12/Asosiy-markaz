@@ -34,13 +34,13 @@
 
     {% if user|can_view_billing %}
     <div class="sidebar-section">Moliya</div>
-    <a class="sidebar-link {% if request.resolver_match.url_name == 'list' or request.resolver_match.url_name == 'qabul' or request.resolver_match.url_name == 'chek' %}active{% endif %}" href="{% url 'billing:list' %}">
+    <a class="sidebar-link {% nav_active_urls 'billing' 'list,qabul,chek' %}" href="{% url 'billing:list' %}">
       {% icon "credit-card" %}<span>To'lovlar</span>
     </a>
-    <a class="sidebar-link {% if request.resolver_match.url_name == 'qarzdorlik' %}active{% endif %}" href="{% url 'billing:qarzdorlik' %}">
+    <a class="sidebar-link {% nav_active_urls 'billing' 'qarzdorlik' %}" href="{% url 'billing:qarzdorlik' %}">
       {% icon "circle-alert" %}<span>Qarzdorlik</span>
     </a>
-    <a class="sidebar-link {% if request.resolver_match.url_name == 'maosh_list' or request.resolver_match.url_name == 'payout' %}active{% endif %}" href="{% url 'billing:maosh_list' %}">
+    <a class="sidebar-link {% nav_active_urls 'billing' 'maosh_list,payout' %}" href="{% url 'billing:maosh_list' %}">
       {% icon "wallet" %}<span>O'qituvchilar maoshi</span>
     </a>
     {% endif %}
